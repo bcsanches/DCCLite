@@ -28,21 +28,33 @@ namespace LitePanel
 			throw std::invalid_argument("[Block::Block] left tile must be at left of right tile");
 	}
 
-	BlockIndex BlockManager::AllocBlock(TileCoord_t leftTile, TileCoord_t rightTile, std::string userName)
+	BlockIndex BlockManager::TryAllocBlock(TileCoord_t leftTile, TileCoord_t rightTile, std::string userName)
 	{
 		auto it = std::ranges::find_if(m_arBlocks, [](const auto &block)
 		{
 			return !block.has_value();
 		});
 
+		[[unlikely]]
 		if (it == m_arBlocks.end())
-			throw std::out_of_range("[BlockManager::AllocBlock] No more free blocks");
+			return {};
 
 		auto index = std::distance(m_arBlocks.begin(), it);
 
 		it->emplace(leftTile, rightTile, std::move(userName));
 
 		return BlockIndex{ index };
+	}
+
+	BlockIndex BlockManager::AllocBlock(TileCoord_t leftTile, TileCoord_t rightTile, std::string userName)
+	{
+		auto blockIndex = this->TryAllocBlock(leftTile, rightTile, std::move(userName));
+
+		[[unlikely]]
+		if(!blockIndex)		
+			throw std::out_of_range("[BlockManager::AllocBlock] No more free blocks");
+
+		return blockIndex;
 	}
 
 	void BlockManager::ReleaseBlock(BlockIndex index)

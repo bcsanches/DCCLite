@@ -136,28 +136,61 @@ namespace LitePanel
 			auto nt = simpleRail->GetNeighborTiles(mapSize);
 			const auto &railPosition = simpleRail->GetPosition();
 
-			BlockIndex blockIndex;
-			Block *block = nullptr;
+			BlockIndex blockIndex;			
 			
-			//do we have a left tile?
-			if (nt.first)
+			//arent we a left splitter and do we have a left tile?
+			if ((simpleRail->GetBlockSplit() != BlockSplitTypes::LEFT) && (nt.first))
 			{
-				auto leftObj = m_mapTileMap.TryGetMapObject(nt.first.value(), kRAIL_LAYER);				
+				auto leftObj = m_mapTileMap.TryGetMapObject(nt.first.value(), kRAIL_LAYER);
 
 				//Do we have a object on the left tile and is this object rail?
 				if (auto leftRail = dynamic_cast<const SimpleRailObject *>(leftObj))
 				{
 					auto leftRailRightNeighborTile = leftRail->GetRightNeighbor(mapSize);
 
-					//is the leftRail right neighbor the same as we are? 
-					if (leftRailRightNeighborTile && (leftRailRightNeighborTile.value() == railPosition))
+					//is the leftRail right neighbor the same as we are and is it not a splitter? 
+					if ((leftRail->GetBlockSplit() != BlockSplitTypes::RIGHT) && leftRailRightNeighborTile && (leftRailRightNeighborTile.value() == railPosition))
 					{
 						//Yes, the rail on the left side connects to us...						
 						blockIndex = leftRail->GetBlockIndex();
-						block = &m_clBlockManager.GetBlock(blockIndex);
+						auto &block = m_clBlockManager.GetBlock(blockIndex);
 
 						//expand block
-						block->ExpandRight(railPosition);
+						block.ExpandRight(railPosition);
+					}
+				}
+			}
+
+			//Arent we a right splitter and do we have a right tile?
+			if ((simpleRail->GetBlockSplit() != BlockSplitTypes::RIGHT) && (nt.second))
+			{
+				auto rightObj = m_mapTileMap.TryGetMapObject(nt.second.value(), kRAIL_LAYER);
+
+				//Do we have a object on the righttile and is this object rail?
+				if (auto rightRail = dynamic_cast<const SimpleRailObject *>(rightObj))
+				{
+					auto rightRailRightNeighborTile = rightRail->GetLeftNeighbor(mapSize);
+
+					//is the rightRail left neighbor the same as we are and is it not a splitter? 
+					if ((rightRail->GetBlockSplit() != BlockSplitTypes::LEFT) && rightRailRightNeighborTile && (rightRailRightNeighborTile.value() == railPosition))
+					{
+						//Yes, the rail on the rifht side connects to us...
+
+						if (blockIndex)
+						{
+							//if we have a block index, the right block must be merged with us...
+							//on this case, we already used an existing left block
+							assert(0);
+						}
+						else
+						{
+							//we do not connect to anything on left, so simple use the right side block
+							blockIndex = rightRail->GetBlockIndex();
+							auto &block = m_clBlockManager.GetBlock(blockIndex);
+
+							//expand block
+							block.ExpandLeft(railPosition);
+						}						
 					}
 				}
 			}
@@ -165,7 +198,15 @@ namespace LitePanel
 			if (!blockIndex)
 			{
 				//create a new block
-				blockIndex = m_clBlockManager.AllocBlock(railPosition, railPosition);
+				blockIndex = m_clBlockManager.TryAllocBlock(railPosition, railPosition);
+
+				[[unlikely]]
+				if (!blockIndex)
+				{
+					this->TryUnregisterRail(simpleRail->GetPosition());
+
+					throw std::runtime_error("[Panel::RegisterRail] Failed to alloc new block");
+				}
 			}
 
 			simpleRail->SetBlockIndex(blockIndex);

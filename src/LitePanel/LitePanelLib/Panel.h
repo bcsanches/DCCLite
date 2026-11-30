@@ -38,7 +38,7 @@ namespace LitePanel
 			void SetTempObjectPosition(MapObject &obj, const TileCoord_t &newPosition);
 			std::unique_ptr<MapObject> UnregisterTempObject(const MapObject &obj);
 
-			const Block &GetBlock(BlockIndex index) const noexcept
+			const Block &GetBlock(BlockIndex index) const
 			{
 				return m_clBlockManager.GetBlock(index);
 			}

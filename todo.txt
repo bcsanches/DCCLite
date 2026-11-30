@@ -1,6 +1,12 @@
 DCCLite
 -------
 
+- Physical:
+	- TC_01: check network board and replace it to W5500, it is still unstable
+
+EFMR
+	- Check scripts for signal TC 05D, it is locking turnouts all the time.
+
 - SignalDecoder
 	- auto detect blink master?
 		- If signal aspect includes a blink flag, any head included on the "on", add a "_Master" to it and try to find it out

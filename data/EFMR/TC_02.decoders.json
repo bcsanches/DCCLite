@@ -273,7 +273,7 @@
         "inverted": true,
         "powerPin": 65,        
         "startPos":30,
-        "endPos":45,
+        "endPos":50,
         "invertedFrog": false,
         "invertedPower": true,
         "operationTime": 3000

@@ -57,6 +57,7 @@ namespace LitePanel
 	class BlockManager
 	{
 		public:
+			BlockIndex TryAllocBlock(TileCoord_t leftTile, TileCoord_t rightTile, std::string userName = "");
 			BlockIndex AllocBlock(TileCoord_t leftTile, TileCoord_t rightTile, std::string userName = "");
 			void ReleaseBlock(BlockIndex index);
 
