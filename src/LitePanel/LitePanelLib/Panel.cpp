@@ -136,10 +136,54 @@ namespace LitePanel
 			auto nt = simpleRail->GetNeighborTiles(mapSize);
 			const auto &railPosition = simpleRail->GetPosition();
 
-			BlockIndex blockIndex;			
+			BlockIndex blockIndex;
+
+			auto leftSplitTile = simpleRail->GetLeftSplitTile(mapSize);
 			
 			//arent we a left splitter and do we have a left tile?
-			if ((simpleRail->GetBlockSplit() != BlockSplitTypes::LEFT) && (nt.first))
+			//We check the split tile to see if it matches with the left neighbor.
+
+			//The left neighbor is not always the same as the tile due to vertical tiles
+			//This is special due to this special case:
+
+			// Before:
+			//
+			//    
+			//      /
+			// ----/
+			//
+			// Register the south-west rail first, followed by the north rail.
+			//      
+			//         |   Block 1
+			//         |
+			// 
+			//        
+			//
+			//      /
+			// ----/        Block 0
+			//
+			// After:
+			//
+			//         |    Block 1
+			//         | 
+			//      ______
+			//         |
+			//         |
+			//         /     Block 0
+			//        / 
+			//
+			//      /
+			// ----/
+			//
+			// The curve must connect to the south-west rail,
+			// while the NORTH splitter prevents connection to the north rail.
+			//
+			// So the southwest curve has a left neighbor located at SOUTHWEST CORNER
+			// But it splits on the NORTH TILE
+			//
+
+			//so, in the end: do we have a left neight and do we dont have a leftSplit or is the LeftSplit Tile != from your neighbor tilepos?
+			if (nt.first && (!leftSplitTile || (leftSplitTile.value() != nt.first.value())))
 			{
 				auto leftObj = m_mapTileMap.TryGetMapObject(nt.first.value(), kRAIL_LAYER);
 
@@ -161,8 +205,10 @@ namespace LitePanel
 				}
 			}
 
-			//Arent we a right splitter and do we have a right tile?
-			if ((simpleRail->GetBlockSplit() != BlockSplitTypes::RIGHT) && (nt.second))
+			auto rightSplitTile = simpleRail->GetRightSplitTile(mapSize);
+
+			//The same as left side: do we have a right neighbor and arent we a right splitter on the right that matches it?
+			if (nt.second && (!rightSplitTile || (rightSplitTile.value() != nt.second.value())))
 			{
 				auto rightObj = m_mapTileMap.TryGetMapObject(nt.second.value(), kRAIL_LAYER);
 
@@ -171,26 +217,65 @@ namespace LitePanel
 				{
 					auto rightRailRightNeighborTile = rightRail->GetLeftNeighbor(mapSize);
 
-					//is the rightRail left neighbor the same as we are and is it not a splitter? 
-					if ((rightRail->GetBlockSplit() != BlockSplitTypes::LEFT) && rightRailRightNeighborTile && (rightRailRightNeighborTile.value() == railPosition))
+					//Check if the rightRail has a left neighbor and make sure that neighbor is us
+					if(rightRailRightNeighborTile && (rightRailRightNeighborTile.value() == railPosition))
 					{
-						//Yes, the rail on the rifht side connects to us...
-
-						if (blockIndex)
+						//Now check if the rightRail splits on the left tile that we are
+						auto rightRailLeftSplitTile = rightRail->GetLeftSplitTile(mapSize);
+						if (!rightRailLeftSplitTile || (rightRailLeftSplitTile.value() != railPosition))
 						{
-							//if we have a block index, the right block must be merged with us...
-							//on this case, we already used an existing left block
-							assert(0);
+							//Yes, the rail on the right side connects to us...
+							if (blockIndex)
+							{
+								auto rightBlockIndex = rightRail->GetBlockIndex();
+								auto &rightBlock = m_clBlockManager.GetBlock(rightBlockIndex);
+								auto rightBlockRightTile = rightBlock.GetRightTile();
+
+								auto &block = m_clBlockManager.GetBlock(blockIndex);
+								auto currentRail = const_cast<SimpleRailObject *>(rightRail);
+
+								//follow the block tiles and merge everything...
+								for (;;)
+								{
+									currentRail->SetBlockIndex(blockIndex);
+									block.ExpandRight(currentRail->GetPosition());
+
+									if (rightBlockRightTile == currentRail->GetPosition())
+									{
+										m_clBlockManager.ReleaseBlock(rightBlockIndex);
+										break;
+									}
+									else
+									{
+										auto nextRailPos = currentRail->GetRightNeighbor(mapSize);
+										if (!nextRailPos)
+										{
+											//should never ever happen...
+											throw std::runtime_error("[Panel::RegisterRail] Incosistent block!! Rail link terminates before reaching block right tile");
+										}
+
+										auto nextObj = m_mapTileMap.TryGetMapObject(nextRailPos.value(), kRAIL_LAYER);
+										currentRail = const_cast<SimpleRailObject *>(dynamic_cast<const SimpleRailObject *>(nextObj));
+
+										if (!currentRail)
+										{
+											//should never ever happen too...
+											throw std::runtime_error("[Panel::RegisterRail] Incosistent block!! Found no rail following block tracks...");
+										}
+									}
+
+								}
+							}
+							else
+							{
+								//we do not connect to anything on left, so simple use the right side block
+								blockIndex = rightRail->GetBlockIndex();
+								auto &block = m_clBlockManager.GetBlock(blockIndex);
+
+								//expand block
+								block.ExpandLeft(railPosition);
+							}
 						}
-						else
-						{
-							//we do not connect to anything on left, so simple use the right side block
-							blockIndex = rightRail->GetBlockIndex();
-							auto &block = m_clBlockManager.GetBlock(blockIndex);
-
-							//expand block
-							block.ExpandLeft(railPosition);
-						}						
 					}
 				}
 			}

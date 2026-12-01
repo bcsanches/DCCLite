@@ -93,6 +93,17 @@ namespace LitePanel
 
 			std::optional<ObjectAngles> GetSplitAngle() const noexcept;
 
+			/// <summary>
+			/// If the RailObject has a split flag defined, returns the tile that connects to it on the left side.
+			/// 
+			/// If the tile is outsite the map, returns empty.
+			/// </summary>
+			/// <param name="mapSize"></param>
+			/// <returns></returns>
+			std::optional<TileCoord_t> GetLeftSplitTile(const TileMapSize_t &mapSize) const;
+
+			std::optional<TileCoord_t> GetRightSplitTile(const TileMapSize_t &mapSize) const;
+
 			void Draw(Render::IRenderer &renderer, const Render::ViewInfo &viewInfo, const FloatPoint_t &tileOrigin) const override;
 
 			static constexpr auto TYPE_NAME = "SimpleRailObject";

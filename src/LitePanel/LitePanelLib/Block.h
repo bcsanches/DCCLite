@@ -25,6 +25,12 @@ namespace LitePanel
 		public:
 			Block(TileCoord_t leftTile, TileCoord_t rightTile, std::string userName = "");
 
+			Block(const Block &) = delete;
+			Block &operator=(const Block &) = delete;
+
+			Block(Block &&) noexcept = default;
+			Block &operator=(Block &&) noexcept = default;
+
 			inline void ExpandLeft(TileCoord_t leftTile) noexcept
 			{
 				m_clLeftTile = leftTile;
@@ -57,6 +63,12 @@ namespace LitePanel
 	class BlockManager
 	{
 		public:
+			BlockManager() = default;
+			BlockManager(const BlockManager &) = delete;
+			
+			BlockManager(BlockManager &&) noexcept = default;
+			BlockManager &operator=(BlockManager &&) noexcept = default;
+
 			BlockIndex TryAllocBlock(TileCoord_t leftTile, TileCoord_t rightTile, std::string userName = "");
 			BlockIndex AllocBlock(TileCoord_t leftTile, TileCoord_t rightTile, std::string userName = "");
 			void ReleaseBlock(BlockIndex index);

@@ -308,6 +308,32 @@ namespace LitePanel
 			: ObjectAngles::EAST;
 	}
 
+	std::optional<TileCoord_t> SimpleRailObject::GetLeftSplitTile(const TileMapSize_t &mapSize) const
+	{
+		if (m_kBlockSplit != BlockSplitTypes::LEFT)
+			return std::nullopt;
+
+		const auto splitAngle = GetSplitAngle();
+
+		const auto position = IntPoint_t{ GetPosition() };
+		const auto splitPosition = GetPointForNeighbor(position, *splitAngle);
+
+		return NormalizeTileCoord(splitPosition, mapSize);
+	}
+
+	std::optional<TileCoord_t> SimpleRailObject::GetRightSplitTile(const TileMapSize_t &mapSize) const
+	{
+		if (m_kBlockSplit != BlockSplitTypes::RIGHT)
+			return std::nullopt;
+
+		const auto splitAngle = GetSplitAngle();
+
+		const auto position = IntPoint_t{ GetPosition() };
+		const auto splitPosition = GetPointForNeighbor(position, *splitAngle);
+
+		return NormalizeTileCoord(splitPosition, mapSize);
+	}
+
 	static constexpr std::array<std::optional<ObjectAngles>, 8> g_kJunctionValidAngles =
 	{				
 		{

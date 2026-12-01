@@ -24,9 +24,13 @@ namespace LitePanel
 	{
 		public:
 			Panel(const TileCoord_t size, const char *name);
-			Panel(const rapidjson::Value& data);
+			Panel(const rapidjson::Value &data);
 
-			Panel(Panel &&) = default;
+			Panel(const Panel &) = delete;
+
+			Panel(Panel &&) noexcept = default;
+
+			Panel &operator=(const Panel &) = delete;
 
 			RailObject &RegisterRail(std::unique_ptr<RailObject> object);
 			std::unique_ptr<RailObject> TryUnregisterRail(const TileCoord_t &position);

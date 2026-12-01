@@ -144,3 +144,147 @@ TEST(SimpleRailObjectUnitTest, DiagonalRailAtMapEdgeHasMissingPreviousNeighbor)
 
 	ExpectNeighbors(rail, std::nullopt, TileCoord_t{ 1, 4 });
 }
+
+static const RailLink g_lnkWestBound{ ObjectAngles::EAST, ObjectAngles::WEST };
+static const RailLink g_lnkNorthBound{ ObjectAngles::NORTH, ObjectAngles::SOUTH };
+static const RailLink g_lnkSouthWestToNorth{ObjectAngles::SOUTHWEST, ObjectAngles::NORTH};
+
+TEST(SimpleRailObjectUnitTest, GetLeftSplitTileWithoutSplitterReturnsNullopt)
+{
+	const TileMapSize_t mapSize{ 10, 10 };
+	const TileCoord_t position{ 4, 5 };
+
+	SimpleRailObject rail(position, g_lnkWestBound);
+
+	ASSERT_FALSE(rail.GetLeftSplitTile(mapSize).has_value());
+}
+
+TEST(SimpleRailObjectUnitTest, GetLeftSplitTileForHorizontalRail)
+{
+	const TileMapSize_t mapSize{ 10, 10 };
+	const TileCoord_t position{ 4, 5 };
+
+	SimpleRailObject rail(position, g_lnkWestBound, BlockSplitTypes::LEFT);
+
+	const auto splitTile = rail.GetLeftSplitTile(mapSize);
+
+	ASSERT_TRUE(splitTile.has_value());
+	ASSERT_EQ(*splitTile, (TileCoord_t{ 3, 5 }));
+}
+
+TEST(SimpleRailObjectUnitTest, GetLeftSplitTileForVerticalRail)
+{
+	const TileMapSize_t mapSize{ 10, 10 };
+	const TileCoord_t position{ 4, 5 };
+
+	SimpleRailObject rail(position, g_lnkNorthBound, BlockSplitTypes::LEFT);
+
+	const auto splitTile = rail.GetLeftSplitTile(mapSize);
+
+	ASSERT_TRUE(splitTile.has_value());
+	ASSERT_EQ(*splitTile, (TileCoord_t{ 4, 4 }));
+}
+
+TEST(SimpleRailObjectUnitTest, GetLeftSplitTileForCurveWithNorthConnection)
+{
+	const TileMapSize_t mapSize{ 10, 10 };
+	const TileCoord_t position{ 4, 5 };
+
+	SimpleRailObject rail(position, g_lnkSouthWestToNorth, BlockSplitTypes::LEFT);
+
+	const auto splitTile = rail.GetLeftSplitTile(mapSize);
+
+	ASSERT_TRUE(splitTile.has_value());
+	ASSERT_EQ(*splitTile, (TileCoord_t{ 4, 4 }));
+}
+
+TEST(SimpleRailObjectUnitTest, GetLeftSplitTileOutsideMapReturnsNullopt)
+{
+	const TileMapSize_t mapSize{ 10, 10 };
+	const TileCoord_t position{ 0, 5 };
+
+	SimpleRailObject rail(position, g_lnkWestBound, BlockSplitTypes::LEFT);
+
+	ASSERT_FALSE(rail.GetLeftSplitTile(mapSize).has_value());
+}
+
+TEST(SimpleRailObjectUnitTest, GetLeftSplitTileWithRightSplitterReturnsNullopt)
+{
+	const TileMapSize_t mapSize{ 10, 10 };
+	const TileCoord_t position{ 4, 5 };
+
+	SimpleRailObject rail(position, g_lnkWestBound, BlockSplitTypes::RIGHT);
+
+	ASSERT_FALSE(rail.GetLeftSplitTile(mapSize).has_value());
+}
+
+TEST(RailObjectUnitTest, GetRightSplitTileReturnsNulloptWithoutSplitter)
+{
+	const TileMapSize_t mapSize{ 10, 10 };
+	const TileCoord_t position{ 4, 4 };
+
+	SimpleRailObject rail(position, g_lnkWestBound);
+
+	ASSERT_FALSE(rail.GetRightSplitTile(mapSize).has_value());
+}
+
+TEST(RailObjectUnitTest, GetRightSplitTileReturnsNulloptForLeftSplitter)
+{
+	const TileMapSize_t mapSize{ 10, 10 };
+	const TileCoord_t position{ 4, 4 };
+
+	SimpleRailObject rail(position, g_lnkWestBound, BlockSplitTypes::LEFT);
+
+	ASSERT_FALSE(rail.GetRightSplitTile(mapSize).has_value());
+}
+
+TEST(RailObjectUnitTest, GetRightSplitTileReturnsEastTileForHorizontalRail)
+{
+	const TileMapSize_t mapSize{ 10, 10 };
+	const TileCoord_t position{ 4, 4 };
+
+	SimpleRailObject rail(position, g_lnkWestBound, BlockSplitTypes::RIGHT);
+
+	const auto splitTile = rail.GetRightSplitTile(mapSize);
+
+	ASSERT_TRUE(splitTile.has_value());
+	ASSERT_EQ(splitTile.value(), (TileCoord_t{ 5, 4 }));
+}
+
+TEST(RailObjectUnitTest, GetRightSplitTileReturnsNorthTileForNorthCurve)
+{
+	const TileMapSize_t mapSize{ 10, 10 };
+	const TileCoord_t position{ 4, 4 };
+
+	SimpleRailObject rail(position, g_lnkSouthWestToNorth, BlockSplitTypes::RIGHT);
+
+	const auto splitTile = rail.GetRightSplitTile(mapSize);
+
+	ASSERT_TRUE(splitTile.has_value());
+	ASSERT_EQ(splitTile.value(), (TileCoord_t{ 4, 3 }));
+}
+
+static const RailLink g_lnkLeftCurveSouth{ObjectAngles::SOUTH, ObjectAngles::NORTHWEST};
+
+TEST(RailObjectUnitTest, GetRightSplitTileReturnsSouthTileForSouthCurve)
+{
+	const TileMapSize_t mapSize{ 10, 10 };
+	const TileCoord_t position{ 4, 4 };
+
+	SimpleRailObject rail(position, g_lnkLeftCurveSouth, BlockSplitTypes::RIGHT);
+
+	const auto splitTile = rail.GetRightSplitTile(mapSize);
+
+	ASSERT_TRUE(splitTile.has_value());
+	ASSERT_EQ(splitTile.value(), (TileCoord_t{ 4, 5 }));
+}
+
+TEST(RailObjectUnitTest, GetRightSplitTileReturnsNulloptWhenSplitTileIsOutsideMap)
+{
+	const TileMapSize_t mapSize{ 10, 10 };
+	const TileCoord_t position{ 9, 4 };
+
+	SimpleRailObject rail(position, g_lnkWestBound, BlockSplitTypes::RIGHT);
+
+	ASSERT_FALSE(rail.GetRightSplitTile(mapSize).has_value());
+}

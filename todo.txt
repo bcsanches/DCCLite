@@ -1,6 +1,10 @@
 DCCLite
 -------
 
+teste unitario para o GetLeftSplitTile, 
+implementar o GetRightSplitTile e seu teste unitario (ou testes). 
+Adicionar uma validaçao no construtor do SimpleRail para checar splits invalidos e seus testes
+
 - Physical:
 	- TC_01: check network board and replace it to W5500, it is still unstable
 
