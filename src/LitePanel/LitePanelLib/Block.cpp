@@ -76,7 +76,7 @@ namespace LitePanel
 		auto pos = index.GetValue();		
 
 		if (!m_arBlocks[pos].has_value())
-			throw std::invalid_argument(fmt::format("[BlockManager::GetBlock] BlockIndex {} points to a null block", pos));
+			throw std::out_of_range(fmt::format("[BlockManager::GetBlock] BlockIndex {} points to a null block", pos));
 
 		return m_arBlocks[pos].value();
 	}
@@ -89,7 +89,7 @@ namespace LitePanel
 		auto pos = index.GetValue();
 
 		if (!m_arBlocks[pos].has_value())
-			throw std::invalid_argument(fmt::format("[BlockManager::GetBlock] BlockIndex {} points to a null block", pos));
+			throw std::out_of_range(fmt::format("[BlockManager::GetBlock] BlockIndex {} points to a null block", pos));
 
 		return m_arBlocks[pos].value();
 	}

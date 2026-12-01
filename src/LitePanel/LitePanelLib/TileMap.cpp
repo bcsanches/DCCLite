@@ -59,6 +59,13 @@ namespace LitePanel
 		return m_vecMap[index].get();
 	}
 
+	MapObject *TileLayer::TryGetMapObject(const TileCoord_t position)
+	{
+		auto index = this->GetIndex(position);
+
+		return m_vecMap[index].get();
+	}
+
 	void TileLayer::RegisterObject(std::unique_ptr<MapObject> object)
 	{
 		auto index = this->GetIndex(object->GetPosition());
@@ -192,10 +199,18 @@ namespace LitePanel
 		return m_vecLayers[layer].TryGetMapObject(position) != nullptr;
 	}
 
+	MapObject *TileMap::TryGetMapObject(const TileCoord_t pos, const uint8_t layer)
+	{
+		if (layer >= m_vecLayers.size())
+			throw std::runtime_error(fmt::format("[TileMap::TryGetMapObject] layer {} is invalid", layer));
+
+		return m_vecLayers[layer].TryGetMapObject(pos);
+	}
+
 	const MapObject *TileMap::TryGetMapObject(const TileCoord_t pos, const uint8_t layer) const
 	{
 		if (layer >= m_vecLayers.size())
-			throw std::runtime_error(fmt::format("[TileMap::IsTileOccupied] layer {} is invalid", layer));
+			throw std::runtime_error(fmt::format("[TileMap::TryGetMapObject] layer {} is invalid", layer));
 
 		return m_vecLayers[layer].TryGetMapObject(pos);
 	}

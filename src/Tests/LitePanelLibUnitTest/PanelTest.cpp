@@ -1069,3 +1069,287 @@ TEST(PanelUnitTest, RegisterRailBelowCurveWithSouthSplitterDoesNotConnect)
 	ASSERT_EQ(lowerBlock.GetLeftTile(), lowerPosition);
 	ASSERT_EQ(lowerBlock.GetRightTile(), lowerPosition);
 }
+
+TEST(PanelUnitTest, UnregisterSingleRailReleasesBlock)
+{
+	Panel panel({ 10, 10 }, "Test");
+
+	const TileCoord_t position{ 4, 5 };
+
+	const auto &rail = panel.RegisterRail(std::make_unique<SimpleRailObject>(position, g_lnkWestBound));
+
+	const auto blockIndex = rail.GetBlockIndex();
+
+	auto removedRail = panel.TryUnregisterRail(position);
+
+	ASSERT_TRUE(removedRail);
+	ASSERT_EQ(removedRail->GetPosition(), position);
+	ASSERT_FALSE(panel.IsRailTileOccupied(position));
+
+	// The block must have been released.
+	ASSERT_THROW(panel.GetBlock(blockIndex), std::out_of_range);
+}
+
+TEST(PanelUnitTest, UnregisterLeftEndRailShrinksBlock)
+{
+	Panel panel({ 10, 10 }, "Test");
+
+	const TileCoord_t position_0{ 3, 5 };
+	const TileCoord_t position_1{ 4, 5 };
+	const TileCoord_t position_2{ 5, 5 };
+
+	panel.RegisterRail(std::make_unique<SimpleRailObject>(position_0, g_lnkWestBound));
+
+	const auto &rail_1 = panel.RegisterRail(std::make_unique<SimpleRailObject>(position_1, g_lnkWestBound));
+
+	const auto &rail_2 = panel.RegisterRail(std::make_unique<SimpleRailObject>(position_2, g_lnkWestBound));
+
+	const auto blockIndex = rail_1.GetBlockIndex();
+
+	ASSERT_EQ(rail_2.GetBlockIndex(), blockIndex);
+
+	auto removedRail = panel.TryUnregisterRail(position_0);
+
+	ASSERT_TRUE(removedRail);
+	ASSERT_FALSE(panel.IsRailTileOccupied(position_0));
+
+	ASSERT_EQ(rail_1.GetBlockIndex(), blockIndex);
+	ASSERT_EQ(rail_2.GetBlockIndex(), blockIndex);
+
+	const auto &block = panel.GetBlock(blockIndex);
+
+	ASSERT_EQ(block.GetLeftTile(), position_1);
+	ASSERT_EQ(block.GetRightTile(), position_2);
+}
+
+TEST(PanelUnitTest, UnregisterRightEndRailShrinksBlock)
+{
+	Panel panel({ 10, 10 }, "Test");
+
+	const TileCoord_t position_0{ 3, 5 };
+	const TileCoord_t position_1{ 4, 5 };
+	const TileCoord_t position_2{ 5, 5 };
+
+	panel.RegisterRail(std::make_unique<SimpleRailObject>(position_0, g_lnkWestBound));
+
+	const auto &rail_1 = panel.RegisterRail(std::make_unique<SimpleRailObject>(position_1, g_lnkWestBound));
+	const auto &rail_2 = panel.RegisterRail(std::make_unique<SimpleRailObject>(position_2, g_lnkWestBound));
+
+	const auto blockIndex = rail_1.GetBlockIndex();
+
+	ASSERT_EQ(rail_2.GetBlockIndex(), blockIndex);
+
+	auto removedRail = panel.TryUnregisterRail(position_2);
+
+	ASSERT_TRUE(removedRail);
+	ASSERT_FALSE(panel.IsRailTileOccupied(position_2));
+
+	ASSERT_EQ(rail_1.GetBlockIndex(), blockIndex);
+
+	const auto &block = panel.GetBlock(blockIndex);
+
+	ASSERT_EQ(block.GetLeftTile(), position_0);
+	ASSERT_EQ(block.GetRightTile(), position_1);
+}
+
+TEST(PanelUnitTest, UnregisterMiddleRailSplitsBlock)
+{
+	Panel panel({ 10, 10 }, "Test");
+
+	const TileCoord_t position_0{ 3, 5 };
+	const TileCoord_t position_1{ 4, 5 };
+	const TileCoord_t position_2{ 5, 5 };
+
+	//
+	//    3       4       5
+	//	----    ----    ----
+	//	
+	//	Block A
+
+	const auto &rail_0 = panel.RegisterRail(std::make_unique<SimpleRailObject>(position_0, g_lnkWestBound));
+
+	const auto &rail_1 = panel.RegisterRail(std::make_unique<SimpleRailObject>(position_1, g_lnkWestBound));
+
+	const auto &rail_2 = panel.RegisterRail(std::make_unique<SimpleRailObject>(position_2, g_lnkWestBound));
+
+	const auto originalBlockIndex = rail_0.GetBlockIndex();
+
+	ASSERT_EQ(rail_1.GetBlockIndex(), originalBlockIndex);
+	ASSERT_EQ(rail_2.GetBlockIndex(), originalBlockIndex);
+
+	auto removedRail = panel.TryUnregisterRail(position_1);
+
+	//Now we should have:
+	//   3               5
+	//	----            ----
+	//	Block A         Block B
+
+	ASSERT_TRUE(removedRail);
+	ASSERT_FALSE(panel.IsRailTileOccupied(position_1));
+
+	// The left rail must retain the original block.
+	ASSERT_EQ(rail_0.GetBlockIndex(), originalBlockIndex);
+
+	// The right rail must receive a new block.
+	ASSERT_NE(rail_2.GetBlockIndex(), originalBlockIndex);
+
+	// Verify the original block.
+	{
+		const auto &leftBlock = panel.GetBlock(originalBlockIndex);
+
+		ASSERT_EQ(leftBlock.GetLeftTile(), position_0);
+		ASSERT_EQ(leftBlock.GetRightTile(), position_0);
+	}
+
+	// Verify the newly allocated block.
+	{
+		const auto &rightBlock = panel.GetBlock(rail_2.GetBlockIndex());
+
+		ASSERT_EQ(rightBlock.GetLeftTile(), position_2);
+		ASSERT_EQ(rightBlock.GetRightTile(), position_2);
+	}
+}
+
+TEST(PanelUnitTest, UnregisterNonexistentRailDoesNothing)
+{
+	Panel panel({ 10, 10 }, "Test");
+
+	const TileCoord_t existingPosition{ 4, 5 };
+	const TileCoord_t emptyPosition{ 7, 5 };
+
+	const auto &rail = panel.RegisterRail(std::make_unique<SimpleRailObject>(existingPosition, g_lnkWestBound));
+
+	const auto blockIndex = rail.GetBlockIndex();
+
+	auto removedRail = panel.TryUnregisterRail(emptyPosition);
+
+	ASSERT_FALSE(removedRail);
+	ASSERT_TRUE(panel.IsRailTileOccupied(existingPosition));
+
+	const auto &block = panel.GetBlock(blockIndex);
+
+	ASSERT_EQ(block.GetLeftTile(), existingPosition);
+	ASSERT_EQ(block.GetRightTile(), existingPosition);
+}
+
+TEST(PanelUnitTest, UnregisterRailUpdatesThreeRailsOnTheRight)
+{
+	Panel panel({ 10, 10 }, "Test");
+
+	const TileCoord_t position_0{ 2, 5 };
+	const TileCoord_t position_1{ 3, 5 };
+	const TileCoord_t position_2{ 4, 5 };
+	const TileCoord_t position_3{ 5, 5 };
+	const TileCoord_t position_4{ 6, 5 };
+
+	const auto &rail_0 = panel.RegisterRail(std::make_unique<SimpleRailObject>(position_0, g_lnkWestBound));
+	const auto &rail_1 = panel.RegisterRail(std::make_unique<SimpleRailObject>(position_1, g_lnkWestBound));
+	const auto &rail_2 = panel.RegisterRail(std::make_unique<SimpleRailObject>(position_2, g_lnkWestBound));
+	const auto &rail_3 = panel.RegisterRail(std::make_unique<SimpleRailObject>(position_3, g_lnkWestBound));
+	const auto &rail_4 = panel.RegisterRail(std::make_unique<SimpleRailObject>(position_4, g_lnkWestBound));
+
+	//    A     B     C     D     E
+	//  ----  ----  ----  ----  ----
+	//   Same block
+
+	const auto originalBlockIndex = rail_0.GetBlockIndex();
+
+	ASSERT_EQ(rail_1.GetBlockIndex(), originalBlockIndex);
+	ASSERT_EQ(rail_2.GetBlockIndex(), originalBlockIndex);
+	ASSERT_EQ(rail_3.GetBlockIndex(), originalBlockIndex);
+	ASSERT_EQ(rail_4.GetBlockIndex(), originalBlockIndex);
+
+	// Remove the second rail. Three rails remain on its right.
+	auto removedRail = panel.TryUnregisterRail(position_1);
+
+	//   A           C     D     E
+	//  ----        ----  ----  ----
+	//  Block A     Block B
+
+	ASSERT_TRUE(removedRail);
+	ASSERT_FALSE(panel.IsRailTileOccupied(position_1));
+
+	// The left sequence retains the original block.
+	ASSERT_EQ(rail_0.GetBlockIndex(), originalBlockIndex);
+
+	// All three rails on the right must receive the same new block.
+	const auto rightBlockIndex = rail_2.GetBlockIndex();
+
+	ASSERT_NE(rightBlockIndex, originalBlockIndex);
+	ASSERT_EQ(rail_3.GetBlockIndex(), rightBlockIndex);
+	ASSERT_EQ(rail_4.GetBlockIndex(), rightBlockIndex);
+
+	// Verify the left block.
+	{
+		const auto &block = panel.GetBlock(originalBlockIndex);
+
+		ASSERT_EQ(block.GetLeftTile(), position_0);
+		ASSERT_EQ(block.GetRightTile(), position_0);
+	}
+
+	// Verify the right block.
+	{
+		const auto &block = panel.GetBlock(rightBlockIndex);
+
+		ASSERT_EQ(block.GetLeftTile(), position_2);
+		ASSERT_EQ(block.GetRightTile(), position_4);
+	}
+}
+
+TEST(PanelUnitTest, UnregisterRailDoesNotModifyNeighborBlocksSeparatedBySplits)
+{
+	Panel panel({ 10, 10 }, "Test");
+
+	const TileCoord_t leftPosition{ 3, 5 };
+	const TileCoord_t centerPosition{ 4, 5 };
+	const TileCoord_t rightPosition{ 5, 5 };
+
+	// Register the center rail first.
+	const auto &centerRail = panel.RegisterRail(std::make_unique<SimpleRailObject>(centerPosition, g_lnkWestBound));
+
+	const auto centerBlockIndex = centerRail.GetBlockIndex();
+
+	// Register the left rail with a RIGHT splitter.
+	const auto &leftRail = panel.RegisterRail(std::make_unique<SimpleRailObject>(leftPosition, g_lnkWestBound, BlockSplitTypes::RIGHT));
+
+	const auto leftBlockIndex = leftRail.GetBlockIndex();
+
+	// Register the right rail with a LEFT splitter.
+	const auto &rightRail = panel.RegisterRail(std::make_unique<SimpleRailObject>(rightPosition, g_lnkWestBound, BlockSplitTypes::LEFT));
+
+	const auto rightBlockIndex = rightRail.GetBlockIndex();
+
+	// All rails must belong to separate blocks.
+	ASSERT_NE(leftBlockIndex, centerBlockIndex);
+	ASSERT_NE(rightBlockIndex, centerBlockIndex);
+	ASSERT_NE(leftBlockIndex, rightBlockIndex);
+
+	// Remove the center rail.
+	auto removedRail = panel.TryUnregisterRail(centerPosition);
+
+	ASSERT_TRUE(removedRail);
+	ASSERT_FALSE(panel.IsRailTileOccupied(centerPosition));
+
+	// The neighboring rails must retain their original block indexes.
+	ASSERT_EQ(leftRail.GetBlockIndex(), leftBlockIndex);
+	ASSERT_EQ(rightRail.GetBlockIndex(), rightBlockIndex);
+
+	// Verify that the left block was not modified.
+	{
+		const auto &block = panel.GetBlock(leftBlockIndex);
+
+		ASSERT_EQ(block.GetLeftTile(), leftPosition);
+		ASSERT_EQ(block.GetRightTile(), leftPosition);
+	}
+
+	// Verify that the right block was not modified.
+	{
+		const auto &block = panel.GetBlock(rightBlockIndex);
+
+		ASSERT_EQ(block.GetLeftTile(), rightPosition);
+		ASSERT_EQ(block.GetRightTile(), rightPosition);
+	}
+
+	// The center block must have been released.
+	ASSERT_THROW(panel.GetBlock(centerBlockIndex), std::out_of_range);
+}

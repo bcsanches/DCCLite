@@ -31,12 +31,12 @@ namespace LitePanel
 			Block(Block &&) noexcept = default;
 			Block &operator=(Block &&) noexcept = default;
 
-			inline void ExpandLeft(TileCoord_t leftTile) noexcept
+			inline void SetLeftTile(TileCoord_t leftTile) noexcept
 			{
 				m_clLeftTile = leftTile;
 			}
 
-			inline void ExpandRight(TileCoord_t rightTile) noexcept
+			inline void SetRightTile(TileCoord_t rightTile) noexcept
 			{
 				m_clRightTile = rightTile;
 			}

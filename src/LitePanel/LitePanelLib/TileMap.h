@@ -34,6 +34,7 @@ namespace LitePanel
 			std::unique_ptr<MapObject> UnregisterObject(const MapObject& obj);			
 
 			const MapObject *TryGetMapObject(const TileCoord_t pos) const;
+			MapObject *TryGetMapObject(const TileCoord_t pos);
 
 			const TileMapSize_t &GetSize() const noexcept { return m_tSize; }
 
@@ -109,6 +110,7 @@ namespace LitePanel
 			}
 
 			const MapObject *TryGetMapObject(const TileCoord_t pos, const uint8_t layer) const;
+			MapObject *TryGetMapObject(const TileCoord_t pos, const uint8_t layer);
 
 			void AddListener(ITileMapListener *listener);
 			void RemoveListener(ITileMapListener *listener);

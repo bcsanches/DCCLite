@@ -78,7 +78,7 @@ TEST(BlockManagerUnitTest, GetBlockRejectsReleasedIndex)
 
 	manager.ReleaseBlock(index);
 
-	EXPECT_THROW(manager.GetBlock(index), std::invalid_argument);
+	EXPECT_THROW(manager.GetBlock(index), std::out_of_range);
 }
 
 TEST(BlockManagerUnitTest, ThrowsWhenAllSlotsAreAllocated)

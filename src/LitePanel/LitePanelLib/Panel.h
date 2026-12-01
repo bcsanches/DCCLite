@@ -19,6 +19,7 @@
 namespace LitePanel
 {
 	class RailObject;
+	class SimpleRailObject;
 
 	class Panel
 	{
@@ -64,6 +65,9 @@ namespace LitePanel
 			{
 				return m_strName;
 			}
+
+		private:
+			void UpdateRailSequenceBlock(SimpleRailObject *startingObj, const BlockIndex newBlockIndex, const TileCoord_t lastTile);
 
 		private:
 			std::string m_strName;
