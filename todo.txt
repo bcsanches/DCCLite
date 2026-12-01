@@ -1,9 +1,11 @@
 DCCLite
 -------
 
-teste unitario para o GetLeftSplitTile, 
-implementar o GetRightSplitTile e seu teste unitario (ou testes). 
 Adicionar uma validaçao no construtor do SimpleRail para checar splits invalidos e seus testes
+Implementar o UnregisterRail
+Tratar junctions?
+Desenhar com controles nativos (tirar opengl)
+Mostar o numero dos blocos no desenho e na barra de status
 
 - Physical:
 	- TC_01: check network board and replace it to W5500, it is still unstable
@@ -15,7 +17,7 @@ EFMR
 	- auto detect blink master?
 		- If signal aspect includes a blink flag, any head included on the "on", add a "_Master" to it and try to find it out
 		- If found, automatically include the output on the aspect table
-		- need to track the new heads and include it on the off table on all other aspects (also track auto generated off table
+		- need to track the new heads and include it on the off table on all other aspects (also track auto generated off table)
 		
 	- auto generate blink master?
 		- Not sure if it is worth it, because:

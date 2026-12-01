@@ -42,92 +42,13 @@ namespace LitePanel
 
 	RailObject &Panel::RegisterRail(std::unique_ptr<RailObject> object)
 	{		
-#if 0
-		if (auto *junction = dynamic_cast<JunctionRailObject *>(object.get()))
-		{
-
-		}
-		else if (auto *simpleRail = dynamic_cast<SimpleRailObject *>(object.get()))
-		{
-			auto &mapSize = m_mapTileMap.GetSize();
-
-			auto nt = simpleRail->GetNeighborTiles(mapSize);
-
-			BlockIndex blockIndex;
-			Block *block = nullptr;
-
-			//Do we have a left neighbor tile?
-			if ((simpleRail->GetBlockSplit() != BlockSplitTypes::LEFT) && nt.first)
-			{
-				auto leftObj = m_mapTileMap.TryGetMapObject(nt.first.value(), kRAIL_LAYER);
-				auto leftRail = dynamic_cast<const SimpleRailObject *>(leftObj);
-
-				//is left neighbor tile a rail object?
-				if (leftRail)
-				{
-					//Is the left neighbor rail object connected to us and not a spliter?
-					auto rightTile = leftRail->GetRightNeighbor(mapSize);
-					if (rightTile && rightTile == object->GetPosition() && (leftRail->GetBlockSplit() != BlockSplitTypes::RIGHT))
-					{
-						//Yes, we are connected
-						blockIndex = leftRail->GetBlockIndex();
-						block = &m_clBlockManager.GetBlock(blockIndex);
-
-						block->ExpandRight(rightTile.value());
-					}
-				}
-			}
-
-			if((simpleRail->GetBlockSplit() != BlockSplitTypes::RIGHT) && nt.second)
-			{
-				auto rightObj = m_mapTileMap.TryGetMapObject(nt.second.value(), kRAIL_LAYER);
-				auto rightRail = dynamic_cast<const SimpleRailObject *>(rightObj);
-
-				//is right neighbor a rail object?
-				if (rightRail)
-				{
-					//Is the right neighbor connected to us and not a splitter?
-					auto leftTile = rightRail->GetLeftNeighbor(mapSize);
-					if (leftTile && leftTile == object->GetPosition() && (rightRail->GetBlockSplit() != BlockSplitTypes::LEFT))
-					{
-						//yes, we are connected...
-
-						if (block)
-						{
-							//we already have a left block, so we got merge the blocks
-							//TODO: left block will expand to the right block
-							//follow all elements on block and set their block index
-							assert(0);
-						}
-						else
-						{
-							blockIndex = rightRail->GetBlockIndex();
-							block = &m_clBlockManager.GetBlock(blockIndex);
-
-							block->ExpandLeft(leftTile.value());
-						}
-					}
-				}
-			}
-
-			if (!blockIndex)
-			{
-				//create a new block
-				auto pos = object->GetPosition();
-				blockIndex = m_clBlockManager.AllocBlock(pos, pos);				
-			}
-
-			object->SetBlockIndex(blockIndex);
-		}
-#endif
-
 		auto *ptr = object.get();
 
 		m_mapTileMap.RegisterObject(std::move(object), kRAIL_LAYER);
 
 		if (auto *junction = dynamic_cast<JunctionRailObject *>(ptr))
 		{
-
+			//nothing to do?
 		}
 		else if (auto *simpleRail = dynamic_cast<SimpleRailObject *>(ptr))
 		{
@@ -225,6 +146,8 @@ namespace LitePanel
 						if (!rightRailLeftSplitTile || (rightRailLeftSplitTile.value() != railPosition))
 						{
 							//Yes, the rail on the right side connects to us...
+
+							//Do we already have a block on the left side? If so, we need to merge the blocks
 							if (blockIndex)
 							{
 								auto rightBlockIndex = rightRail->GetBlockIndex();
