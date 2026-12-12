@@ -1353,3 +1353,82 @@ TEST(PanelUnitTest, UnregisterRailDoesNotModifyNeighborBlocksSeparatedBySplits)
 	// The center block must have been released.
 	ASSERT_THROW(panel.GetBlock(centerBlockIndex), std::out_of_range);
 }
+
+TEST(PanelUnitTest, UnregisterRailAfterBlockSplitKeepsBlocksConsistent)
+{
+	Panel panel({ 10, 10 }, "Test");
+
+	const TileCoord_t position_0{ 2, 5 };
+	const TileCoord_t position_1{ 3, 5 };
+	const TileCoord_t position_2{ 4, 5 };
+	const TileCoord_t position_3{ 5, 5 };
+	const TileCoord_t position_4{ 6, 5 };
+
+	const auto &rail_0 = panel.RegisterRail(std::make_unique<SimpleRailObject>(position_0, g_lnkWestBound));
+	const auto &rail_1 = panel.RegisterRail(std::make_unique<SimpleRailObject>(position_1, g_lnkWestBound));
+	const auto &rail_2 = panel.RegisterRail(std::make_unique<SimpleRailObject>(position_2, g_lnkWestBound));
+	const auto &rail_3 = panel.RegisterRail(std::make_unique<SimpleRailObject>(position_3, g_lnkWestBound));
+	const auto &rail_4 = panel.RegisterRail(std::make_unique<SimpleRailObject>(position_4, g_lnkWestBound));
+
+	const auto originalBlockIndex = rail_0.GetBlockIndex();
+
+	ASSERT_EQ(rail_1.GetBlockIndex(), originalBlockIndex);
+	ASSERT_EQ(rail_2.GetBlockIndex(), originalBlockIndex);
+	ASSERT_EQ(rail_3.GetBlockIndex(), originalBlockIndex);
+	ASSERT_EQ(rail_4.GetBlockIndex(), originalBlockIndex);
+
+	// First removal: split the original block.
+	auto firstRemovedRail = panel.TryUnregisterRail(position_1);
+
+	ASSERT_TRUE(firstRemovedRail);
+	ASSERT_FALSE(panel.IsRailTileOccupied(position_1));
+
+	const auto rightBlockIndex = rail_2.GetBlockIndex();
+
+	ASSERT_NE(rightBlockIndex, originalBlockIndex);
+	ASSERT_EQ(rail_3.GetBlockIndex(), rightBlockIndex);
+	ASSERT_EQ(rail_4.GetBlockIndex(), rightBlockIndex);
+
+	// Verify the blocks after the first removal.
+	{
+		const auto &leftBlock = panel.GetBlock(originalBlockIndex);
+
+		ASSERT_EQ(leftBlock.GetLeftTile(), position_0);
+		ASSERT_EQ(leftBlock.GetRightTile(), position_0);
+	}
+
+	{
+		const auto &rightBlock = panel.GetBlock(rightBlockIndex);
+
+		ASSERT_EQ(rightBlock.GetLeftTile(), position_2);
+		ASSERT_EQ(rightBlock.GetRightTile(), position_4);
+	}
+
+	// Second removal: remove the rightmost rail from the new block.
+	auto secondRemovedRail = panel.TryUnregisterRail(position_4);
+
+	ASSERT_TRUE(secondRemovedRail);
+	ASSERT_FALSE(panel.IsRailTileOccupied(position_4));
+
+	// The remaining right-side rails must retain their new block index.
+	ASSERT_EQ(rail_2.GetBlockIndex(), rightBlockIndex);
+	ASSERT_EQ(rail_3.GetBlockIndex(), rightBlockIndex);
+
+	// The original left block must remain unchanged.
+	ASSERT_EQ(rail_0.GetBlockIndex(), originalBlockIndex);
+
+	{
+		const auto &leftBlock = panel.GetBlock(originalBlockIndex);
+
+		ASSERT_EQ(leftBlock.GetLeftTile(), position_0);
+		ASSERT_EQ(leftBlock.GetRightTile(), position_0);
+	}
+
+	// The right block must have shrunk after the second removal.
+	{
+		const auto &rightBlock = panel.GetBlock(rightBlockIndex);
+
+		ASSERT_EQ(rightBlock.GetLeftTile(), position_2);
+		ASSERT_EQ(rightBlock.GetRightTile(), position_3);
+	}
+}
