@@ -1,60 +1,27 @@
+// Copyright (C) 2019 - Bruno Sanches. See the COPYRIGHT
+// file at the top-level directory of this distribution.
+// 
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/.
+// 
+// This Source Code Form is "Incompatible With Secondary Licenses", as
+// defined by the Mozilla Public License, v. 2.0.
+
 #pragma once
 
 #include "Wx_Canvas.h"
-#include "TileEvent.h"
-
-#include <LitePanelLib/Point.h>
-#include <LitePanelLib/TileMap.h>
-#include <LitePanelLib/Render/TileMapRenderer.h>
-
-#include <memory>
-#include <optional>
+#include "TileMapCanvasBase.h"
 
 namespace LitePanel::Gui
 {
-	template<typename TCanvas>
-	class RenderTimer;
-
-	class Wx_TileMapCanvas : public Wx_Canvas
+	class Wx_TileMapCanvas : public TileMapCanvasBase<Wx_Canvas>
 	{
 		public:
 			Wx_TileMapCanvas(wxWindow *parent, int id = -1);
-			~Wx_TileMapCanvas() override;
-
-			void SetTileMap(const LitePanel::TileMap *tileMap) noexcept;
-
-			std::optional<TileCoord_t> TryFindMouseTile(const wxMouseEvent &event) const noexcept;
+			~Wx_TileMapCanvas() = default;			
 
 		protected:
-			void OnDraw(wxGCDC &dc) override;
-
-		private:
-			void OnMouseWheel(wxMouseEvent &event);
-			void OnMouseLeftDown(wxMouseEvent &event);
-			void OnMouseMiddleDown(wxMouseEvent &event);
-			void OnMouseMiddleUp(wxMouseEvent &event);
-			void OnMouseMove(wxMouseEvent &event);
-			void OnMouseCaptureLost(wxMouseCaptureLostEvent &event);
-			void OnMouseLost();
-			void OnMouseLeaveWindow(wxMouseEvent &event);
-
-			void RequestDraw();
-			void OnClose(wxCloseEvent &event);
-
-		private:
-			IntPoint_t m_tMoveStartPos;
-
-			const TileMap *m_pclTileMap = nullptr;
-
-			LitePanel::Render::TileMapRenderer m_clTileMapRenderer;
-
-			std::unique_ptr<RenderTimer<Wx_TileMapCanvas>> m_upRenderTimer;
-
-			std::optional<TileCoord_t> m_tTileUnderMouse;
-			bool m_fMapMouseScroll = false;
-			bool m_fPendingDraw = false;
-
-			template<typename TCanvas>
-			friend class RenderTimer;
+			void OnDraw(wxGCDC &dc) override;		
 	};
 }

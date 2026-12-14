@@ -2,7 +2,6 @@ DCCLite
 -------
 
 Adicionar uma validaçao no construtor do SimpleRail para checar splits invalidos e seus testes
-Implementar o UnregisterRail
 Tratar junctions?
 Desenhar com controles nativos (tirar opengl)
 Mostar o numero dos blocos no desenho e na barra de status
@@ -279,7 +278,10 @@ Talks directly with EngineDriverServer
 LitePanel
 ---------
 
-BlockSplitTypes -> Modify block split to be a enum, not a bit mask
+- Add scroll bars
+- Draw block numbers
+- Draw tile numbers
+- Improve status bar to show block data
 
 LitePanelSDL
 ------------

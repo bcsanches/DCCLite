@@ -59,6 +59,8 @@ namespace LitePanel::Gui
 				static_cast<float>(clientSize.GetWidth()),
 				static_cast<float>(clientSize.GetHeight())
 			}
-		);		
+		);
+
+		this->SwapBuffers();
 	}
 }
