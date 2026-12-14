@@ -12,77 +12,21 @@
 
 #include "GL_Canvas.h"
 
-#include <LitePanelLib/Point.h>
-#include <LitePanelLib/TileMap.h>
-#include <LitePanelLib/Render/TileMapRenderer.h>
-
-#include <optional>
-
-constexpr auto DEFAULT_ZOOM_LEVEL = 1;
-
-namespace LitePanel
-{
-	class SimpleRailObject;
-}
+#include "TileMapCanvasBase.h"
 
 namespace LitePanel::Gui
 {
-	class TileEvent;
-
-	template<typename TCanvas>
-	class RenderTimer;
-
-	class GL_TileMapCanvas: public GL_Canvas
+	class GL_TileMapCanvas: public TileMapCanvasBase<GL_Canvas>
 	{
 		private:
 			struct RenderArgs;
 
 		public:
 			GL_TileMapCanvas(wxWindow *parent, int id = -1);
-			~GL_TileMapCanvas() override;
-
-			void SetTileMap(const LitePanel::TileMap *tileMap) noexcept;
-
-			std::optional<TileCoord_t> TryFindMouseTile(const wxMouseEvent &event) const noexcept;
+			~GL_TileMapCanvas() override;						
 
 		protected:
-			void OnDraw() override;
-
-			void OnMouseWheel(wxMouseEvent &event);
-			void OnMouseLeftDown(wxMouseEvent &event);
-			void OnMouseMiddleDown(wxMouseEvent &event);
-			void OnMouseMiddleUp(wxMouseEvent &event);
-			void OnMouseMove(wxMouseEvent &event);
-
-			void OnMouseCaptureLost(wxMouseCaptureLostEvent &event);
-
-			void OnMouseLost();		
-
-			void OnMouseLeaveWindow(wxMouseEvent &event);
-
-		private:
-			RenderArgs MakeRenderArgs() const;			
-
-			void RequestDraw();
-
-			void OnClose(wxCloseEvent& evt);
-
-		private:
-			IntPoint_t m_tMoveStartPos;
-
-			const TileMap *m_pclTileMap = nullptr;
-
-			LitePanel::Render::TileMapRenderer m_clTileMapRenderer;
-
-			std::unique_ptr<RenderTimer<GL_TileMapCanvas>> m_upRenderTimer;
-
-			std::optional<TileCoord_t> m_tTileUnderMouse;
-			bool m_fMapMouseScroll = false;
-
-			bool m_fPendingDraw = false;
-
-			template<typename TCanvas>
-			friend class RenderTimer;
+			void OnDraw() override;		
 	};
 }
 

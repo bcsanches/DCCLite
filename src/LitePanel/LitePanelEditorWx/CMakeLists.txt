@@ -25,7 +25,8 @@ set(LitePanelWx_HDRS
 	PanelDocumentView.h	
 	RenderTimer.h
 	TempObjects.h
-	TileEvent.h	
+	TileEvent.h
+	TileMapCanvasBase.h
 	Wx_Canvas.h
 	Wx_Renderer.h
 	Wx_TileMapCanvas.h

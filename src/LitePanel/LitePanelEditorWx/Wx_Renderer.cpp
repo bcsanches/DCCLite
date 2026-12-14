@@ -16,12 +16,41 @@ Wx_Renderer::Wx_Renderer(wxGCDC &dc) :
 
 void Wx_Renderer::DrawLine(LitePanel::FloatPoint_t p1, LitePanel::FloatPoint_t p2, LitePanel::Render::Color_t color, float thickness)
 {
+#if 0
 	auto *gc = m_rDC.GetGraphicsContext();
 	if (!gc)
 		return;
 
 	gc->SetPen(wxPen(ToWxColour(color), thickness));
 	gc->StrokeLine(p1.m_tX, p1.m_tY, p2.m_tX, p2.m_tY);
+#else
+	auto *gc = m_rDC.GetGraphicsContext();
+	if (!gc)
+		return;
+
+	const auto delta = p2 - p1;
+	const float length = std::sqrt(delta.m_tX * delta.m_tX + delta.m_tY * delta.m_tY);
+
+	if (length == 0.0f)
+		return;
+
+	const LitePanel::FloatPoint_t normal{
+		-delta.m_tY / length * thickness * 0.5f,
+		 delta.m_tX / length * thickness * 0.5f
+	};
+
+	auto path = gc->CreatePath();
+
+	path.MoveToPoint(p1.m_tX + normal.m_tX, p1.m_tY + normal.m_tY);
+	path.AddLineToPoint(p2.m_tX + normal.m_tX, p2.m_tY + normal.m_tY);
+	path.AddLineToPoint(p2.m_tX - normal.m_tX, p2.m_tY - normal.m_tY);
+	path.AddLineToPoint(p1.m_tX - normal.m_tX, p1.m_tY - normal.m_tY);
+	path.CloseSubpath();
+
+	gc->SetPen(*wxTRANSPARENT_PEN);
+	gc->SetBrush(wxBrush(ToWxColour(color)));
+	gc->FillPath(path);
+#endif
 }
 
 void Wx_Renderer::DrawRect(LitePanel::FloatPoint_t p1, LitePanel::FloatSize_t size, LitePanel::Render::Color_t color)
