@@ -11,37 +11,14 @@
 
 #include "GL_Renderer.h"
 #include "GL_TileMapCanvas.h"
+#include "RenderTimer.h"
 #include "TempObjects.h"
 #include "TileEvent.h"
 
 #include <LitePanelLib/RailObject.h>
 
 namespace LitePanel::Gui
-{		
-	wxDEFINE_EVENT(EVT_TILE_UNDER_MOUSE_CHANGED, TileEvent);
-	wxDEFINE_EVENT(EVT_TILE_LEFT_CLICK, TileEvent);
-	wxDEFINE_EVENT(EVT_TILE_RIGHT_CLICK, TileEvent);
-
-	class RenderTimer : public wxTimer
-	{
-		private:	
-			GL_TileMapCanvas &m_rclPanel;
-
-		public:
-			RenderTimer(GL_TileMapCanvas& panel):
-				m_rclPanel(panel)
-			{
-				//empty
-			}
-
-			void Notify()
-			{
-				m_rclPanel.RequestDraw();
-			}	
-	};
-
-
-
+{
 	GL_TileMapCanvas::GL_TileMapCanvas(wxWindow *parent, int id):
 		GL_Canvas{parent, id}	
 	{		
@@ -53,7 +30,7 @@ namespace LitePanel::Gui
 
 		Bind(wxEVT_CLOSE_WINDOW, &GL_TileMapCanvas::OnClose, this);
 
-		m_upRenderTimer = std::make_unique<RenderTimer>(*this);
+		m_upRenderTimer = std::make_unique<RenderTimer<GL_TileMapCanvas>>(*this);
 
 		m_clTileMapRenderer.SetRenderFlags(LitePanel::Render::TileMapRendererFlags_CenterMap);
 	}

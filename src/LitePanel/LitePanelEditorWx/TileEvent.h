@@ -44,4 +44,8 @@ namespace LitePanel::Gui
 		private:
 			const std::optional<TileCoord_t> m_tTilePosition;
 	};
+
+	wxDECLARE_EVENT(EVT_TILE_UNDER_MOUSE_CHANGED, TileEvent);
+	wxDECLARE_EVENT(EVT_TILE_LEFT_CLICK, TileEvent);
+	wxDECLARE_EVENT(EVT_TILE_RIGHT_CLICK, TileEvent);
 }

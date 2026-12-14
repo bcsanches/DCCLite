@@ -12,6 +12,7 @@ set(LitePanelWx_SRCS
 	TileEvent.cpp	
 	Wx_Canvas.cpp
 	Wx_Renderer.cpp
+	Wx_TileMapCanvas.cpp
 	LitePanel.rc
 )
 
@@ -22,10 +23,12 @@ set(LitePanelWx_HDRS
 	LitePanelApp.h
 	PanelDocument.h
 	PanelDocumentView.h	
+	RenderTimer.h
 	TempObjects.h
 	TileEvent.h	
 	Wx_Canvas.h
 	Wx_Renderer.h
+	Wx_TileMapCanvas.h
 )
 
 file(GLOB_RECURSE LITE_PANEL_EDITOR_SOURCES

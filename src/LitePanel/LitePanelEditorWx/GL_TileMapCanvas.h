@@ -28,11 +28,9 @@ namespace LitePanel
 namespace LitePanel::Gui
 {
 	class TileEvent;
-	class RenderTimer;
 
-	wxDECLARE_EVENT(EVT_TILE_UNDER_MOUSE_CHANGED, TileEvent);
-	wxDECLARE_EVENT(EVT_TILE_LEFT_CLICK, TileEvent);
-	wxDECLARE_EVENT(EVT_TILE_RIGHT_CLICK, TileEvent);				
+	template<typename TCanvas>
+	class RenderTimer;
 
 	class GL_TileMapCanvas: public GL_Canvas
 	{
@@ -76,13 +74,14 @@ namespace LitePanel::Gui
 
 			LitePanel::Render::TileMapRenderer m_clTileMapRenderer;
 
-			std::unique_ptr<RenderTimer> m_upRenderTimer;
+			std::unique_ptr<RenderTimer<GL_TileMapCanvas>> m_upRenderTimer;
 
 			std::optional<TileCoord_t> m_tTileUnderMouse;
 			bool m_fMapMouseScroll = false;
 
 			bool m_fPendingDraw = false;
 
+			template<typename TCanvas>
 			friend class RenderTimer;
 	};
 }

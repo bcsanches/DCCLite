@@ -9,3 +9,10 @@
 // defined by the Mozilla Public License, v. 2.0.
 
 #include "TileEvent.h"
+
+namespace LitePanel::Gui
+{
+	wxDEFINE_EVENT(EVT_TILE_UNDER_MOUSE_CHANGED, TileEvent);
+	wxDEFINE_EVENT(EVT_TILE_LEFT_CLICK, TileEvent);
+	wxDEFINE_EVENT(EVT_TILE_RIGHT_CLICK, TileEvent);
+}

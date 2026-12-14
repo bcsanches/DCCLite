@@ -93,7 +93,5 @@ void Wx_Renderer::DrawText(float fontSize, LitePanel::FloatPoint_t pos, LitePane
 
 	m_rDC.SetFont(font);
 	m_rDC.SetTextForeground(ToWxColour(color));
-	m_rDC.DrawText(text, pos.m_tX, pos.m_tY);
-	
-	gc->DrawText(text, pos.m_tX, pos.m_tY);
+	m_rDC.DrawText(text, pos.m_tX, pos.m_tY);	
 }
