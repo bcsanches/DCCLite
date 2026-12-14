@@ -11,10 +11,6 @@
 
 #include "TempObjects.h"
 
-#include <wx/glcanvas.h>
-
-#include "TileMapCanvas.h"
-
 #include <LitePanelLib/Render/IRenderer.h>
 #include <LitePanelLib/Render/TileMapRenderer.h>
 

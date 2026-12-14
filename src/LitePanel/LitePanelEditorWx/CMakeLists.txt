@@ -4,24 +4,28 @@ add_compile_definitions(IMGUI_DEFINE_MATH_OPERATORS)
 set(LitePanelWx_SRCS	
 	GL_Canvas.cpp
 	GL_Renderer.cpp
+	GL_TileMapCanvas.cpp
 	LitePanelApp.cpp      
 	PanelDocument.cpp
-	PanelDocumentView.cpp
-	PanelEditorCanvas.cpp  
+	PanelDocumentView.cpp	
 	TempObjects.cpp
-	TileMapCanvas.cpp
+	TileEvent.cpp	
+	Wx_Canvas.cpp
+	Wx_Renderer.cpp
 	LitePanel.rc
 )
 
 set(LitePanelWx_HDRS
 	GL_Canvas.h
 	GL_Renderer.h
+	GL_TileMapCanvas.h
 	LitePanelApp.h
 	PanelDocument.h
-	PanelDocumentView.h
-	PanelEditorCanvas.h
+	PanelDocumentView.h	
 	TempObjects.h
-	TileMapCanvas.h
+	TileEvent.h	
+	Wx_Canvas.h
+	Wx_Renderer.h
 )
 
 file(GLOB_RECURSE LITE_PANEL_EDITOR_SOURCES

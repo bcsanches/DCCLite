@@ -32,47 +32,16 @@ namespace LitePanel::Gui
 
 	wxDECLARE_EVENT(EVT_TILE_UNDER_MOUSE_CHANGED, TileEvent);
 	wxDECLARE_EVENT(EVT_TILE_LEFT_CLICK, TileEvent);
-	wxDECLARE_EVENT(EVT_TILE_RIGHT_CLICK, TileEvent);
+	wxDECLARE_EVENT(EVT_TILE_RIGHT_CLICK, TileEvent);				
 
-	class TileEvent: public wxEvent
-	{
-		public:
-			TileEvent(wxEventType commandType, std::optional<TileCoord_t> tilePos, int id = 0):
-				wxEvent(id, commandType),
-				m_tTilePosition(tilePos)
-			{
-				//empty
-			}
-
-			TileEvent(const TileEvent &other):
-				wxEvent(other),
-				m_tTilePosition(other.m_tTilePosition)
-			{
-				//empty
-			}
-
-			wxEvent *Clone() const
-			{
-				return new TileEvent(*this);
-			}
-
-			const std::optional<TileCoord_t> &GetTilePosition() const
-			{
-				return m_tTilePosition;
-			}
-
-		private:
-			const std::optional<TileCoord_t> m_tTilePosition;
-	};				
-
-	class TileMapCanvas: public GL_Canvas
+	class GL_TileMapCanvas: public GL_Canvas
 	{
 		private:
 			struct RenderArgs;
 
 		public:
-			TileMapCanvas(wxWindow *parent, int id = -1);
-			~TileMapCanvas() override;
+			GL_TileMapCanvas(wxWindow *parent, int id = -1);
+			~GL_TileMapCanvas() override;
 
 			void SetTileMap(const LitePanel::TileMap *tileMap) noexcept;
 
@@ -94,17 +63,7 @@ namespace LitePanel::Gui
 			void OnMouseLeaveWindow(wxMouseEvent &event);
 
 		private:
-			void DrawGrid(const RenderArgs &rargs);			
-
-			RenderArgs MakeRenderArgs() const;
-
-			void Render(const RenderArgs &rargs);
-
-			void DrawStraightRail(const LitePanel::SimpleRailObject &obj) const;
-			void DrawCurveRail(const LitePanel::SimpleRailObject &obj) const;
-
-			void DrawObject(const MapObject &obj) const;
-			void DrawSimpleRail(const LitePanel::SimpleRailObject &obj) const;			
+			RenderArgs MakeRenderArgs() const;			
 
 			void RequestDraw();
 

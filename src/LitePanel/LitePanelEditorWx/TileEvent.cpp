@@ -8,20 +8,4 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as
 // defined by the Mozilla Public License, v. 2.0.
 
-#pragma once
-
-#include "TileMapCanvas.h"
-
-#include <memory>
-
-namespace LitePanel::Gui
-{	
-	class PanelEditorCanvas: public TileMapCanvas
-	{
-		public:
-			PanelEditorCanvas(wxWindow *parent, int id = -1);
-			~PanelEditorCanvas();		
-	};
-}
-
-
+#include "TileEvent.h"

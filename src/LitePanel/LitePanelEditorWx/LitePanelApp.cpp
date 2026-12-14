@@ -25,12 +25,13 @@
 
 #include <LitePanelLib/Render/ColorStyle.h>
 
+#include "GL_TileMapCanvas.h"
+
 #include "LitePanelApp.h"
 #include "PanelDocument.h"
 #include "PanelDocumentView.h"
-#include "PanelEditorCanvas.h"
-
 #include "TempObjects.h"
+#include "TileEvent.h"
 
 wxIMPLEMENT_APP(LitePanel::Gui::LiteApp);
 
@@ -164,7 +165,7 @@ namespace LitePanel::Gui
 
 			PanelDocument *m_pclDocument = nullptr;
 
-			LitePanel::Gui::PanelEditorCanvas *m_pclMapCanvas = nullptr;			
+			LitePanel::Gui::GL_TileMapCanvas *m_pclMapCanvas = nullptr;			
 	};
 	
 	bool LiteApp::OnInit()
@@ -291,7 +292,7 @@ namespace LitePanel::Gui
 		paletteSizer->Add(toolGrid, 0, wxALIGN_TOP);
 		toolPalette->SetSizer(paletteSizer);
 
-		m_pclMapCanvas = new LitePanel::Gui::PanelEditorCanvas(contentPanel);
+		m_pclMapCanvas = new LitePanel::Gui::GL_TileMapCanvas(contentPanel);
 
 		auto contentSizer = new wxBoxSizer(wxHORIZONTAL);
 		contentSizer->Add(toolPalette, 0, wxEXPAND);

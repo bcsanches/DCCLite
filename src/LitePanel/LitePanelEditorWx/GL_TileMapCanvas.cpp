@@ -10,8 +10,9 @@
 
 
 #include "GL_Renderer.h"
-#include "TileMapCanvas.h"
+#include "GL_TileMapCanvas.h"
 #include "TempObjects.h"
+#include "TileEvent.h"
 
 #include <LitePanelLib/RailObject.h>
 
@@ -24,10 +25,10 @@ namespace LitePanel::Gui
 	class RenderTimer : public wxTimer
 	{
 		private:	
-			TileMapCanvas &m_rclPanel;
+			GL_TileMapCanvas &m_rclPanel;
 
 		public:
-			RenderTimer(TileMapCanvas& panel):
+			RenderTimer(GL_TileMapCanvas& panel):
 				m_rclPanel(panel)
 			{
 				//empty
@@ -41,28 +42,28 @@ namespace LitePanel::Gui
 
 
 
-	TileMapCanvas::TileMapCanvas(wxWindow *parent, int id):
+	GL_TileMapCanvas::GL_TileMapCanvas(wxWindow *parent, int id):
 		GL_Canvas{parent, id}	
 	{		
-		Bind(wxEVT_LEFT_DOWN, &TileMapCanvas::OnMouseLeftDown, this);
-		Bind(wxEVT_MIDDLE_DOWN, &TileMapCanvas::OnMouseMiddleDown, this);
-		Bind(wxEVT_MOUSEWHEEL, &TileMapCanvas::OnMouseWheel, this);
-		Bind(wxEVT_MOTION, &TileMapCanvas::OnMouseMove, this);
-		Bind(wxEVT_LEAVE_WINDOW, &TileMapCanvas::OnMouseLeaveWindow, this);
+		Bind(wxEVT_LEFT_DOWN, &GL_TileMapCanvas::OnMouseLeftDown, this);
+		Bind(wxEVT_MIDDLE_DOWN, &GL_TileMapCanvas::OnMouseMiddleDown, this);
+		Bind(wxEVT_MOUSEWHEEL, &GL_TileMapCanvas::OnMouseWheel, this);
+		Bind(wxEVT_MOTION, &GL_TileMapCanvas::OnMouseMove, this);
+		Bind(wxEVT_LEAVE_WINDOW, &GL_TileMapCanvas::OnMouseLeaveWindow, this);
 
-		Bind(wxEVT_CLOSE_WINDOW, &TileMapCanvas::OnClose, this);
+		Bind(wxEVT_CLOSE_WINDOW, &GL_TileMapCanvas::OnClose, this);
 
 		m_upRenderTimer = std::make_unique<RenderTimer>(*this);
 
 		m_clTileMapRenderer.SetRenderFlags(LitePanel::Render::TileMapRendererFlags_CenterMap);
 	}
 
-	TileMapCanvas::~TileMapCanvas()
+	GL_TileMapCanvas::~GL_TileMapCanvas()
 	{
 		//empty - only to allow forward declaring RenderTimer on header file
 	}
 
-	void TileMapCanvas::SetTileMap(const LitePanel::TileMap *tileMap) noexcept
+	void GL_TileMapCanvas::SetTileMap(const LitePanel::TileMap *tileMap) noexcept
 	{
 		m_pclTileMap = tileMap;
 		m_clTileMapRenderer.SetTileMap(m_pclTileMap);
@@ -79,7 +80,7 @@ namespace LitePanel::Gui
 		this->RequestDraw();
 	}
 
-	void TileMapCanvas::RequestDraw()
+	void GL_TileMapCanvas::RequestDraw()
 	{
 		if(m_fPendingDraw)
 			return;
@@ -88,7 +89,7 @@ namespace LitePanel::Gui
 		this->Refresh();
 	}
 
-	void TileMapCanvas::OnDraw()
+	void GL_TileMapCanvas::OnDraw()
 	{
 		// Clear
 		glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
@@ -132,7 +133,7 @@ namespace LitePanel::Gui
 		m_fPendingDraw = false;
 	}
 
-	void TileMapCanvas::OnMouseWheel(wxMouseEvent &event)
+	void GL_TileMapCanvas::OnMouseWheel(wxMouseEvent &event)
 	{	
 		const FloatPoint_t mousePosition{static_cast<float>(event.GetX()), static_cast<float>(event.GetY())};
 
@@ -148,7 +149,7 @@ namespace LitePanel::Gui
 		this->RequestDraw();
 	}
 
-	void TileMapCanvas::OnMouseLeftDown(wxMouseEvent &event)
+	void GL_TileMapCanvas::OnMouseLeftDown(wxMouseEvent &event)
 	{
 		event.Skip();
 
@@ -161,12 +162,12 @@ namespace LitePanel::Gui
 		wxPostEvent(this, ev);
 	}
 
-	void TileMapCanvas::OnMouseMiddleDown(wxMouseEvent &event)
+	void GL_TileMapCanvas::OnMouseMiddleDown(wxMouseEvent &event)
 	{
 		event.Skip();
 		
-		this->Bind(wxEVT_MIDDLE_UP, &TileMapCanvas::OnMouseMiddleUp, this);
-		this->Bind(wxEVT_MOUSE_CAPTURE_LOST, &TileMapCanvas::OnMouseCaptureLost, this);
+		this->Bind(wxEVT_MIDDLE_UP, &GL_TileMapCanvas::OnMouseMiddleUp, this);
+		this->Bind(wxEVT_MOUSE_CAPTURE_LOST, &GL_TileMapCanvas::OnMouseCaptureLost, this);
 
 		this->CaptureMouse();
 
@@ -174,7 +175,7 @@ namespace LitePanel::Gui
 		m_fMapMouseScroll = true;
 	}
 
-	void TileMapCanvas::OnMouseMove(wxMouseEvent &event)
+	void GL_TileMapCanvas::OnMouseMove(wxMouseEvent &event)
 	{
 		event.Skip();
 
@@ -203,7 +204,7 @@ namespace LitePanel::Gui
 		}	
 	}
 
-	void TileMapCanvas::OnMouseLeaveWindow(wxMouseEvent& event)
+	void GL_TileMapCanvas::OnMouseLeaveWindow(wxMouseEvent& event)
 	{
 		if (!m_pclTileMap)
 			return;
@@ -214,24 +215,24 @@ namespace LitePanel::Gui
 		wxPostEvent(this, ev);
 	}
 
-	void TileMapCanvas::OnMouseCaptureLost(wxMouseCaptureLostEvent &event)
+	void GL_TileMapCanvas::OnMouseCaptureLost(wxMouseCaptureLostEvent &event)
 	{
 		event.Skip();
 
 		this->OnMouseLost();		
 	}
 
-	void TileMapCanvas::OnMouseLost()
+	void GL_TileMapCanvas::OnMouseLost()
 	{
 		this->ReleaseMouse();
 		
 		m_fMapMouseScroll = false;
-		this->Unbind(wxEVT_MIDDLE_UP, &TileMapCanvas::OnMouseMiddleUp, this);
-		this->Unbind(wxEVT_MOUSE_CAPTURE_LOST, &TileMapCanvas::OnMouseCaptureLost, this);
+		this->Unbind(wxEVT_MIDDLE_UP, &GL_TileMapCanvas::OnMouseMiddleUp, this);
+		this->Unbind(wxEVT_MOUSE_CAPTURE_LOST, &GL_TileMapCanvas::OnMouseCaptureLost, this);
 	}
 
 
-	void TileMapCanvas::OnMouseMiddleUp(wxMouseEvent &event)
+	void GL_TileMapCanvas::OnMouseMiddleUp(wxMouseEvent &event)
 	{
 		event.Skip();
 		m_fMapMouseScroll = false;
@@ -239,7 +240,7 @@ namespace LitePanel::Gui
 		this->OnMouseLost();
 	}
 
-	std::optional<TileCoord_t> TileMapCanvas::TryFindMouseTile(const wxMouseEvent &event) const noexcept
+	std::optional<TileCoord_t> GL_TileMapCanvas::TryFindMouseTile(const wxMouseEvent &event) const noexcept
 	{
 		if(!m_pclTileMap)
 			return {};
@@ -249,7 +250,7 @@ namespace LitePanel::Gui
 		return m_clTileMapRenderer.GetTilePos(LitePanel::IntPoint2Float(mousePos));
 	}
 
-	void TileMapCanvas::OnClose(wxCloseEvent& evt)
+	void GL_TileMapCanvas::OnClose(wxCloseEvent& evt)
 	{
 		evt.Skip();
 		m_upRenderTimer->Stop();

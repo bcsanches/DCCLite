@@ -15,7 +15,7 @@
 namespace LitePanel::Gui
 {
 	class PanelDocument;
-	class TileMapCanvas;
+	class GL_TileMapCanvas;
 
 	class PanelDocumentView: public wxView
 	{
