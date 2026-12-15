@@ -19,7 +19,17 @@
 class Wx_Renderer : public LitePanel::Render::IRenderer
 {
 	public:
-		explicit Wx_Renderer(wxGCDC &dc);
+		explicit Wx_Renderer();
+
+		inline void BeginFrame(wxGCDC &dc)
+		{
+			m_pclDC = &dc;
+		}
+
+		inline void EndFrame()
+		{
+			m_pclDC = nullptr;
+		}
 
 		void DrawLine(LitePanel::FloatPoint_t p1, LitePanel::FloatPoint_t p2, LitePanel::Render::Color_t color, float thickness = 1.0f) override;
 
@@ -34,7 +44,13 @@ class Wx_Renderer : public LitePanel::Render::IRenderer
 		void PopClipRect() override;
 
 	private:
-		wxGCDC &m_rDC;
+		wxGCDC *m_pclDC = nullptr;
+
+		wxFont m_clTextFont;
+		int m_iTextFontSize = 0;
+
+		wxColour m_clTextColor;
+		bool m_fTextColorValid = false;
 
 		std::size_t m_uClipDepth = 0;
 };

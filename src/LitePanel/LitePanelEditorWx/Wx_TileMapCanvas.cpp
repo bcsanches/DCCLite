@@ -10,8 +10,6 @@
 
 #include "Wx_TileMapCanvas.h"
 
-#include "Wx_Renderer.h"
-
 namespace LitePanel::Gui
 {
 	Wx_TileMapCanvas::Wx_TileMapCanvas(wxWindow *parent, int id) :
@@ -23,18 +21,20 @@ namespace LitePanel::Gui
 	void Wx_TileMapCanvas::OnDraw(wxGCDC &dc)
 	{
 		dc.SetBackground(*wxWHITE_BRUSH);
-		dc.Clear();
+		dc.Clear();		
 
-		Wx_Renderer renderer{ dc };
+		m_clRenderer.BeginFrame(dc);
 
 		const auto clientSize = this->GetClientSize();
 
 		DrawTileMap(
-			renderer,
+			m_clRenderer,
 			LitePanel::FloatPoint_t{
 				static_cast<float>(clientSize.GetWidth()),
 				static_cast<float>(clientSize.GetHeight())
 			}
 		);
+
+		m_clRenderer.EndFrame();
 	}
 }

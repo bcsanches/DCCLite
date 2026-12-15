@@ -10,8 +10,10 @@
 
 #pragma once
 
-#include "Wx_Canvas.h"
 #include "TileMapCanvasBase.h"
+
+#include "Wx_Canvas.h"
+#include "Wx_Renderer.h"
 
 namespace LitePanel::Gui
 {
@@ -22,6 +24,9 @@ namespace LitePanel::Gui
 			~Wx_TileMapCanvas() = default;			
 
 		protected:
-			void OnDraw(wxGCDC &dc) override;		
+			void OnDraw(wxGCDC &dc) override;
+
+		private:
+			Wx_Renderer m_clRenderer;
 	};
 }

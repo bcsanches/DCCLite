@@ -19,9 +19,9 @@ static wxColour ToWxColour(LitePanel::Render::Color_t color)
 	return wxColour(LP_COL_GETR(color), LP_COL_GETG(color), LP_COL_GETB(color), LP_COL_GETA(color));
 }
 
-Wx_Renderer::Wx_Renderer(wxGCDC &dc) :
-	m_rDC{ dc }
+Wx_Renderer::Wx_Renderer()	
 {
+	//empty
 }
 
 void Wx_Renderer::DrawLine(LitePanel::FloatPoint_t p1, LitePanel::FloatPoint_t p2, LitePanel::Render::Color_t color, float thickness)
@@ -34,7 +34,7 @@ void Wx_Renderer::DrawLine(LitePanel::FloatPoint_t p1, LitePanel::FloatPoint_t p
 	gc->SetPen(wxPen(ToWxColour(color), thickness));
 	gc->StrokeLine(p1.m_tX, p1.m_tY, p2.m_tX, p2.m_tY);
 #else
-	auto *gc = m_rDC.GetGraphicsContext();
+	auto *gc = m_pclDC->GetGraphicsContext();
 	if (!gc)
 		return;
 
@@ -65,7 +65,7 @@ void Wx_Renderer::DrawLine(LitePanel::FloatPoint_t p1, LitePanel::FloatPoint_t p
 
 void Wx_Renderer::DrawRect(LitePanel::FloatPoint_t p1, LitePanel::FloatSize_t size, LitePanel::Render::Color_t color)
 {
-	auto *gc = m_rDC.GetGraphicsContext();
+	auto *gc = m_pclDC->GetGraphicsContext();
 	if (!gc)
 		return;
 
@@ -77,7 +77,7 @@ void Wx_Renderer::DrawRect(LitePanel::FloatPoint_t p1, LitePanel::FloatSize_t si
 
 void Wx_Renderer::DrawFilledRect(LitePanel::FloatPoint_t p1, LitePanel::FloatSize_t size, LitePanel::Render::Color_t color)
 {
-	auto *gc = m_rDC.GetGraphicsContext();
+	auto *gc = m_pclDC->GetGraphicsContext();
 	if (!gc)
 		return;
 
@@ -89,7 +89,7 @@ void Wx_Renderer::DrawFilledRect(LitePanel::FloatPoint_t p1, LitePanel::FloatSiz
 
 void Wx_Renderer::PushClipRect(LitePanel::FloatPoint_t p1, LitePanel::FloatPoint_t p2)
 {
-	auto *gc = m_rDC.GetGraphicsContext();
+	auto *gc = m_pclDC->GetGraphicsContext();
 	if (!gc)
 		return;
 
@@ -106,7 +106,7 @@ void Wx_Renderer::PushClipRect(LitePanel::FloatPoint_t p1, LitePanel::FloatPoint
 
 void Wx_Renderer::PopClipRect()
 {
-	auto *gc = m_rDC.GetGraphicsContext();
+	auto *gc = m_pclDC->GetGraphicsContext();
 	if (!gc || m_uClipDepth == 0)
 		return;
 
@@ -117,20 +117,31 @@ void Wx_Renderer::PopClipRect()
 
 void Wx_Renderer::DrawText(float fontSize, LitePanel::FloatPoint_t pos, LitePanel::Render::Color_t color, const char *textBegin, const char *textEnd)
 {
-	auto *gc = m_rDC.GetGraphicsContext();
+	auto *gc = m_pclDC->GetGraphicsContext();
 	if (!gc || !textBegin || !textEnd || textEnd <= textBegin)
 		return;
 
 	const auto textLength = static_cast<std::size_t>(textEnd - textBegin);
-
 	const wxString text = wxString::FromUTF8(textBegin, textLength);
-	
-	wxFont font{ 
-		wxFontInfo(std::max(1, static_cast<int>(std::round(fontSize))))
-		.Family(wxFONTFAMILY_DEFAULT)
-	};
 
-	m_rDC.SetFont(font);
-	m_rDC.SetTextForeground(ToWxColour(color));
-	m_rDC.DrawText(text, pos.m_tX, pos.m_tY);	
+	const int requestedFontSize = std::max(1, static_cast<int>(std::round(fontSize)));
+
+	if (m_iTextFontSize != requestedFontSize)
+	{
+		m_clTextFont = wxFont{ wxFontInfo(requestedFontSize).Family(wxFONTFAMILY_DEFAULT) };
+
+		m_iTextFontSize = requestedFontSize;
+		m_pclDC->SetFont(m_clTextFont);
+	}
+
+	const auto wxColor = ToWxColour(color);
+
+	if (!m_fTextColorValid || m_clTextColor != wxColor)
+	{
+		m_clTextColor = wxColor;
+		m_fTextColorValid = true;
+		m_pclDC->SetTextForeground(m_clTextColor);
+	}
+
+	m_pclDC->DrawText(text, pos.m_tX, pos.m_tY);
 }
