@@ -21,8 +21,7 @@ namespace LitePanel::Gui
 
 	void Wx_Canvas::OnPaint(wxPaintEvent &event)
 	{
-		wxPaintDC paintDC(this);
-		wxGCDC dc(paintDC);
+		wxPaintDC dc(this);
 
 		this->OnDraw(dc);
 	}

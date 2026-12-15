@@ -360,8 +360,7 @@ namespace LitePanel::Render
 			);
 		}
 
-		renderer.DrawRect(m_ptMapOffset, borderSize, colorStyle.m_tTileMapBorder);
-		//renderer.DrawRect(m_ptMapOffset + FloatPoint_t{ 1, 0 }, borderSize - FloatPoint_t{ 1, 1 }, colorStyle.m_tTileMapBorder);		
+		//renderer.DrawRect(m_ptMapOffset, borderSize, colorStyle.m_tTileMapBorder);		
 
 		if (m_u32Flags & TileMapRendererFlags_ShowTileNumbers)
 		{

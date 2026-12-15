@@ -11,7 +11,6 @@
 #pragma once
 
 #include <wx/wx.h>
-#include <wx/dcgraph.h>
 
 namespace LitePanel::Gui
 {
@@ -21,7 +20,7 @@ namespace LitePanel::Gui
 			Wx_Canvas(wxWindow *parent, int id = -1);
 
 		protected:
-			virtual void OnDraw(wxGCDC &dc) = 0;
+			virtual void OnDraw(wxDC &dc) = 0;
 
 		private:
 			void OnPaint(wxPaintEvent &event);

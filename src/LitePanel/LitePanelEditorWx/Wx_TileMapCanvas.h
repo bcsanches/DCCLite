@@ -24,7 +24,7 @@ namespace LitePanel::Gui
 			~Wx_TileMapCanvas() = default;			
 
 		protected:
-			void OnDraw(wxGCDC &dc) override;
+			void OnDraw(wxDC &dc) override;
 
 		private:
 			Wx_Renderer m_clRenderer;

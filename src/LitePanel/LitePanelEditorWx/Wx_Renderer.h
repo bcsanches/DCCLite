@@ -21,7 +21,7 @@ class Wx_Renderer : public LitePanel::Render::IRenderer
 	public:
 		explicit Wx_Renderer();
 
-		inline void BeginFrame(wxGCDC &dc)
+		inline void BeginFrame(wxDC &dc)
 		{
 			m_pclDC = &dc;
 		}
@@ -44,7 +44,7 @@ class Wx_Renderer : public LitePanel::Render::IRenderer
 		void PopClipRect() override;
 
 	private:
-		wxGCDC *m_pclDC = nullptr;
+		wxDC *m_pclDC = nullptr;
 
 		wxFont m_clTextFont;
 		int m_iTextFontSize = 0;

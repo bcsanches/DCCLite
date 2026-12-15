@@ -18,7 +18,7 @@ namespace LitePanel::Gui
 		//empty
 	}
 
-	void Wx_TileMapCanvas::OnDraw(wxGCDC &dc)
+	void Wx_TileMapCanvas::OnDraw(wxDC &dc)
 	{
 		dc.SetBackground(*wxWHITE_BRUSH);
 		dc.Clear();		
