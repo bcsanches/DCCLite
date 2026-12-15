@@ -363,24 +363,35 @@ namespace LitePanel::Render
 		renderer.DrawRect(m_ptMapOffset, borderSize, colorStyle.m_tTileMapBorder);
 		//renderer.DrawRect(m_ptMapOffset + FloatPoint_t{ 1, 0 }, borderSize - FloatPoint_t{ 1, 1 }, colorStyle.m_tTileMapBorder);		
 
-#if 0
-		for (int i = rargs.m_tTilePos_FirstOrigin.m_tX; i <= rargs.m_tTilePos_LastVisible.m_tX + 1; ++i)
+		if (m_u32Flags & TileMapRendererFlags_ShowTileNumbers)
 		{
-			for (int j = rargs.m_tTilePos_FirstOrigin.m_tY; j <= rargs.m_tTilePos_LastVisible.m_tY + 1; ++j)
-			{				
-				LitePanel::IntPoint_t tilePos{ i, j };
+			for (int x = rargs.m_tTilePos_FirstOrigin.m_tX; x <= rargs.m_tTilePos_LastVisible.m_tX; ++x)
+			{
+				for (int y = rargs.m_tTilePos_FirstOrigin.m_tY; y <= rargs.m_tTilePos_LastVisible.m_tY; ++y)
+				{
+					TileCoord_t tilePos{ static_cast<uint16_t>(x), static_cast<uint16_t>(y) };
 
-				if (!m_rclTileMap.IsInside(tilePos))
-					break;				
-				
-				auto str = fmt::format("{},{}", tilePos.m_tX, tilePos.m_tY);
+					auto str = fmt::format("{},{}", tilePos.m_tX, tilePos.m_tY);
 
-				auto tileWorldPos = IntPointToFloat(tilePos * m_tViewInfo.m_uTileSize) + FloatPoint_t{ static_cast<float>(m_tViewInfo.m_uHalfTileSize), static_cast<float>(m_tViewInfo.m_uHalfTileSize) };
+					const auto tileSize = FloatPoint_t{
+							static_cast<float>(m_tViewHelper.m_stInfo.m_uHalfTileSize),
+							static_cast<float>(m_tViewHelper.m_stInfo.m_uHalfTileSize)
+					};
 
-				renderer.DrawText(6.0f, tileWorldPos, LP_COL32(255, 255, 255, 255), &str[0], &str[str.size()]);
+					auto tileWorldPos = TilePointToFloat(tilePos) * static_cast<float>(m_tViewHelper.m_stInfo.m_uTileSize) + tileSize;
+
+					auto screenPos = tileWorldPos - rargs.m_tViewOrigin + m_ptMapOffset;
+
+					renderer.DrawText(
+						5.0f,
+						screenPos,
+						LP_COL32(255, 0, 0, 255),
+						str.data(),
+						str.data() + str.size()
+					);
+				}
 			}
 		}
-#endif
 	}
 }
 
