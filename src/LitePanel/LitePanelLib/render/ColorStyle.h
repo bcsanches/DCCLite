@@ -22,6 +22,8 @@ namespace LitePanel::Render
 		Color_t m_tTileMapBorder;
 
 		Color_t m_tRail;
+
+		Color_t m_tTileCoordinateText;
 	};
 
 	enum class ColorStyles

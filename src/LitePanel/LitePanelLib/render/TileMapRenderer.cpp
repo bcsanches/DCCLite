@@ -385,7 +385,7 @@ namespace LitePanel::Render
 					renderer.DrawText(
 						5.0f,
 						screenPos,
-						LP_COL32(255, 0, 0, 255),
+						colorStyle.m_tTileCoordinateText,
 						str.data(),
 						str.data() + str.size()
 					);
