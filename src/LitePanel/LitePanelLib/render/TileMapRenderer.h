@@ -39,7 +39,9 @@ namespace LitePanel::Render
 
 	enum TileMapRendererFlags
 	{		
-		TileMapRendererFlags_CenterMap = 0x01
+		TileMapRendererFlags_CenterMap = 0x01,
+		TileMapRendererFlags_ShowTileNumbers = 0x02,
+		TileMapRendererFlags_ShowBlockNumbers = 0x04
 	};
 
 	class TileMapRenderer

@@ -5,11 +5,13 @@ set(LitePanelWx_SRCS
 	GL_Canvas.cpp
 	GL_Renderer.cpp
 	GL_TileMapCanvas.cpp
-	LitePanelApp.cpp      
+	LitePanelApp.cpp 
+	MainFrame.cpp     
 	PanelDocument.cpp
 	PanelDocumentView.cpp	
 	TempObjects.cpp
 	TileEvent.cpp	
+	ToolManager.cpp
 	Wx_Canvas.cpp
 	Wx_Renderer.cpp
 	Wx_TileMapCanvas.cpp
@@ -21,12 +23,14 @@ set(LitePanelWx_HDRS
 	GL_Renderer.h
 	GL_TileMapCanvas.h
 	LitePanelApp.h
+	MainFrame.h
 	PanelDocument.h
 	PanelDocumentView.h	
 	RenderTimer.h
 	TempObjects.h
 	TileEvent.h
 	TileMapCanvasBase.h
+	ToolManager.h
 	Wx_Canvas.h
 	Wx_Renderer.h
 	Wx_TileMapCanvas.h

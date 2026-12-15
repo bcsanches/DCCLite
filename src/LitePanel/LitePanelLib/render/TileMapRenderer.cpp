@@ -128,8 +128,7 @@ namespace LitePanel::Render
 		this->Zoom(m_tViewHelper.m_stInfo.m_uZoomLevel + 1, mousePosition);
 	}
 
-	void TileMapRenderer::ZoomOut(
-		const FloatPoint_t &mousePosition) noexcept
+	void TileMapRenderer::ZoomOut(const FloatPoint_t &mousePosition) noexcept
 	{
 		if (m_tViewHelper.m_stInfo.m_uZoomLevel == 0)
 			return;

@@ -63,6 +63,24 @@ namespace LitePanel::Gui
 				return m_clTileMapRenderer.GetTilePos(LitePanel::IntPoint2Float(mousePos));
 			}
 
+			void SetRenderFlag(uint32_t flag, bool enabled)
+			{
+				auto flags = m_clTileMapRenderer.GetRenderFlags();
+				const auto originalFlags = flags;
+
+				if (enabled)
+					flags |= flag;
+				else
+					flags &= ~flag;
+				
+				if (originalFlags != flags)
+				{
+					m_clTileMapRenderer.SetRenderFlags(flags);
+
+					RequestDraw();
+				}				
+			}
+
 		protected:
 			void DrawTileMap(LitePanel::Render::IRenderer &renderer, LitePanel::FloatPoint_t clientSize)
 			{
