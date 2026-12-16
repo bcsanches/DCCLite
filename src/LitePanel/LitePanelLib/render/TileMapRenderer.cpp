@@ -17,6 +17,7 @@
 
 #include "../TileMap.h"
 #include "../LitePanelLibDefs.h"
+#include "../RailObject.h"
 
 #include "ColorStyle.h"
 #include "IRenderer.h"
@@ -40,11 +41,11 @@ namespace LitePanel::Render
 
 	constexpr ScaleInfo g_tScales[MAX_ZOOM_LEVELS] =
 	{
-		{10, 2, 3},
-		{20, 4, 5},
-		{40, 8, 16},
-		{80, 16, 32},
-		{160, 32, 44}
+		{8, 2, 3},
+		{16, 3, 5},
+		{32, 6, 16},
+		{64, 12, 32},
+		{128, 24, 44}
 	};
 
 	struct RenderArgs
@@ -319,6 +320,29 @@ namespace LitePanel::Render
 					renderer.PushClipRect(tileWorldOrigin, tileWorldOrigin + tileSize);
 
 					obj->Draw(renderer, m_tViewHelper.m_stInfo, tileWorldOrigin);
+
+					if (m_u32Flags & TileMapRendererFlags_ShowBlockNumbers)
+					{
+						if (const auto *railObject = dynamic_cast<const RailObject *>(obj))
+						{
+							const auto blockIndex = railObject->GetBlockIndex();
+
+							if (blockIndex)
+							{
+								const auto str = fmt::format("{}", blockIndex.GetValue());
+
+								const auto textPos = tileWorldOrigin + FloatPoint_t{2.0f, 2.0f };
+
+								renderer.DrawText(
+									5.0f,
+									textPos,
+									colorStyle.m_tTileCoordinateText,
+									str.data(),
+									str.data() + str.size()
+								);
+							}
+						}
+					}
 
 					renderer.PopClipRect();
 				}

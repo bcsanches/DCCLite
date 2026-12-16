@@ -10,6 +10,8 @@ static const RailLink g_lnkWestBound{ ObjectAngles::EAST, ObjectAngles::WEST };
 static const RailLink g_lnkLeftCurveNorthEast{ ObjectAngles::WEST, ObjectAngles::NORTHEAST };
 static const RailLink g_lnkNorthBound{ ObjectAngles::NORTH, ObjectAngles::SOUTH };
 static const RailLink g_lnkLeftCurveSouth{ ObjectAngles::SOUTH, ObjectAngles::NORTHWEST };
+static const RailLink g_lnkRightCurveNorth{ ObjectAngles::SOUTH, ObjectAngles::NORTHEAST };
+static const RailLink g_lnkDiagonalNorthEast{ ObjectAngles::SOUTHWEST, ObjectAngles::NORTHEAST };
 
 TEST(PanelUnitTest, RegisterSingleRailCreatesBlock)
 {
@@ -1431,4 +1433,30 @@ TEST(PanelUnitTest, UnregisterRailAfterBlockSplitKeepsBlocksConsistent)
 		ASSERT_EQ(rightBlock.GetLeftTile(), position_2);
 		ASSERT_EQ(rightBlock.GetRightTile(), position_3);
 	}
+}
+
+TEST(PanelUnitTest, RegisterNorthEastCurveAndDiagonalBlockError)
+{
+	const TileCoord_t position_0{ 2, 5 };
+	const TileCoord_t position_1{ 3, 4 };
+
+	Panel panel({ 10, 10 }, "Test");	
+
+	const auto &rail_0 = panel.RegisterRail(std::make_unique<SimpleRailObject>(position_0, g_lnkRightCurveNorth, LitePanel::BlockSplitTypes::RIGHT));
+	const auto &rail_1 = panel.RegisterRail(std::make_unique<SimpleRailObject>(position_1, g_lnkDiagonalNorthEast));
+
+	ASSERT_EQ(rail_0.GetBlockIndex(), rail_1.GetBlockIndex());
+}
+
+TEST(PanelUnitTest, RegisterDiagonalAndNorthEastCurveBlockError)
+{
+	const TileCoord_t position_0{ 2, 5 };
+	const TileCoord_t position_1{ 3, 4 };
+
+	Panel panel({ 10, 10 }, "Test");
+
+	const auto &rail_1 = panel.RegisterRail(std::make_unique<SimpleRailObject>(position_1, g_lnkDiagonalNorthEast));
+	const auto &rail_0 = panel.RegisterRail(std::make_unique<SimpleRailObject>(position_0, g_lnkRightCurveNorth, LitePanel::BlockSplitTypes::RIGHT));
+	
+	ASSERT_EQ(rail_0.GetBlockIndex(), rail_1.GetBlockIndex());
 }

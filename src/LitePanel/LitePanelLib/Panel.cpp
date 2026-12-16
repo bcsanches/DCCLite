@@ -139,7 +139,7 @@ namespace LitePanel
 			// But it splits on the NORTH TILE
 			//
 
-			//so, in the end: do we have a left neight and do we dont have a leftSplit or is the LeftSplit Tile != from your neighbor tilepos?
+			//so, in the end: do we have a left neighbor and do we dont have a leftSplit or is the LeftSplit Tile != from your neighbor tilepos?
 			if (nt.first && (!leftSplitTile || (leftSplitTile.value() != nt.first.value())))
 			{
 				auto leftObj = m_mapTileMap.TryGetMapObject(nt.first.value(), kRAIL_LAYER);
@@ -148,9 +148,10 @@ namespace LitePanel
 				if (auto leftRail = dynamic_cast<const SimpleRailObject *>(leftObj))
 				{
 					auto leftRailRightNeighborTile = leftRail->GetRightNeighbor(mapSize);
+					auto leftRailRightSplitTile = leftRail->GetRightSplitTile(mapSize);
 
-					//is the leftRail right neighbor the same as we are and is it not a splitter? 
-					if ((leftRail->GetBlockSplit() != BlockSplitTypes::RIGHT) && leftRailRightNeighborTile && (leftRailRightNeighborTile.value() == railPosition))
+					// Check if the left rail connects to us and does not split at this connection.
+					if (leftRailRightNeighborTile && (leftRailRightNeighborTile.value() == railPosition) && (!leftRailRightSplitTile || (leftRailRightSplitTile.value() != railPosition)))
 					{
 						//Yes, the rail on the left side connects to us...						
 						blockIndex = leftRail->GetBlockIndex();

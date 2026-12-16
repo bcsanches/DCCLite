@@ -149,16 +149,17 @@ namespace LitePanel
 	void SimpleRailObject::DrawVerticalBlockSplit(Render::IRenderer &renderer, const Render::ViewInfo &viewInfo, const FloatPoint_t &tileOrigin) const
 	{
 		auto halfTileSize = static_cast<float>(viewInfo.m_uHalfTileSize);
+		auto splitLength = halfTileSize * 1.25f;
 		auto tileSize = static_cast<float>(viewInfo.m_uTileSize);
 
 		auto x = (m_kBlockSplit == BlockSplitTypes::LEFT) ? tileOrigin.m_tX + 1 : tileOrigin.m_tX + tileSize - 1;
-		auto y = tileOrigin.m_tY + (halfTileSize / 2);
+		auto y = tileOrigin.m_tY + (halfTileSize - splitLength / 2.0f);
 
 		auto &colorStyle = LitePanel::Render::GetCurrentColorStyle();
 
 		renderer.DrawLine(
 			FloatPoint_t{ x, y },
-			FloatPoint_t{ x, y + halfTileSize },
+			FloatPoint_t{ x, y + splitLength },
 			colorStyle.m_tRail,
 			viewInfo.m_fpLineWidth
 		);
@@ -167,16 +168,17 @@ namespace LitePanel
 	void SimpleRailObject::DrawHorizontalBlockSplit(Render::IRenderer &renderer, const Render::ViewInfo &viewInfo, const FloatPoint_t &tileOrigin) const
 	{
 		auto halfTileSize = static_cast<float>(viewInfo.m_uHalfTileSize);
+		auto splitLength = halfTileSize * 1.25f;
 		auto tileSize = static_cast<float>(viewInfo.m_uTileSize);		
 		
-		auto x = tileOrigin.m_tX + (halfTileSize / 2);
+		auto x = tileOrigin.m_tX + (halfTileSize - splitLength / 2.0f);
 		auto y = (m_kBlockSplit == BlockSplitTypes::LEFT) ? tileOrigin.m_tY + 1 : tileOrigin.m_tY + tileSize - 1;
 
 		auto &colorStyle = LitePanel::Render::GetCurrentColorStyle();
 
 		renderer.DrawLine(
 			FloatPoint_t{ x, y },
-			FloatPoint_t{ x + halfTileSize, y },
+			FloatPoint_t{ x + splitLength, y },
 			colorStyle.m_tRail,
 			viewInfo.m_fpLineWidth
 		);
