@@ -19,6 +19,22 @@ static wxColour ToWxColour(LitePanel::Render::Color_t color)
 	return wxColour(LP_COL_GETR(color), LP_COL_GETG(color), LP_COL_GETB(color), LP_COL_GETA(color));
 }
 
+static wxPoint ToWxPoint(const LitePanel::FloatPoint_t &point)
+{
+	return {
+		static_cast<int>(std::round(point.m_tX)),
+		static_cast<int>(std::round(point.m_tY))
+	};
+}
+
+static wxSize ToWxSize(const LitePanel::FloatSize_t &size)
+{
+	return {
+		static_cast<int>(std::round(size.m_tWidth)),
+		static_cast<int>(std::round(size.m_tHeight))
+	};
+}
+
 Wx_Renderer::Wx_Renderer()	
 {
 	//empty
@@ -43,22 +59,10 @@ void Wx_Renderer::DrawLine(LitePanel::FloatPoint_t p1, LitePanel::FloatPoint_t p
 	// Build a rectangle around the line using the perpendicular offset.
 	// The four vertices define the two parallel sides of the thick line.
 	wxPoint points[4] = {
-		{
-			static_cast<int>(std::round(p1.m_tX + normal.m_tX)),
-			static_cast<int>(std::round(p1.m_tY + normal.m_tY))
-		},
-		{
-			static_cast<int>(std::round(p2.m_tX + normal.m_tX)),
-			static_cast<int>(std::round(p2.m_tY + normal.m_tY))
-		},
-		{
-			static_cast<int>(std::round(p2.m_tX - normal.m_tX)),
-			static_cast<int>(std::round(p2.m_tY - normal.m_tY))
-		},
-		{
-			static_cast<int>(std::round(p1.m_tX - normal.m_tX)),
-			static_cast<int>(std::round(p1.m_tY - normal.m_tY))
-		}
+		ToWxPoint(p1 + normal),
+		ToWxPoint(p2 + normal),
+		ToWxPoint(p2 - normal),
+		ToWxPoint(p1 - normal)
 	};
 
 	m_pclDC->SetPen(*wxTRANSPARENT_PEN);
@@ -68,17 +72,12 @@ void Wx_Renderer::DrawLine(LitePanel::FloatPoint_t p1, LitePanel::FloatPoint_t p
 
 void Wx_Renderer::DrawRect(LitePanel::FloatPoint_t p1, LitePanel::FloatSize_t size, LitePanel::Render::Color_t color)
 {
-	assert(m_pclDC);	
+	assert(m_pclDC);
 
 	m_pclDC->SetPen(wxPen(ToWxColour(color), 1));
 	m_pclDC->SetBrush(*wxTRANSPARENT_BRUSH);
 
-	m_pclDC->DrawRectangle(
-		static_cast<int>(std::round(p1.m_tX)),
-		static_cast<int>(std::round(p1.m_tY)),
-		static_cast<int>(std::round(size.m_tWidth)),
-		static_cast<int>(std::round(size.m_tHeight))
-	);
+	m_pclDC->DrawRectangle(ToWxPoint(p1), ToWxSize(size));	
 }
 
 void Wx_Renderer::DrawFilledRect(LitePanel::FloatPoint_t p1, LitePanel::FloatSize_t size, LitePanel::Render::Color_t color)
@@ -88,12 +87,7 @@ void Wx_Renderer::DrawFilledRect(LitePanel::FloatPoint_t p1, LitePanel::FloatSiz
 	m_pclDC->SetPen(*wxTRANSPARENT_PEN);
 	m_pclDC->SetBrush(wxBrush(ToWxColour(color)));
 
-	m_pclDC->DrawRectangle(
-		static_cast<int>(std::round(p1.m_tX)),
-		static_cast<int>(std::round(p1.m_tY)),
-		static_cast<int>(std::round(size.m_tWidth)),
-		static_cast<int>(std::round(size.m_tHeight))
-	);
+	m_pclDC->DrawRectangle(ToWxPoint(p1), ToWxSize(size));	
 }
 
 void Wx_Renderer::PushClipRect(LitePanel::FloatPoint_t p1, LitePanel::FloatPoint_t p2)
@@ -148,20 +142,27 @@ void Wx_Renderer::DrawText(
 
 	if (m_iTextFontSize != requestedFontSize)
 	{
-		m_clTextFont = wxFont{ wxFontInfo(requestedFontSize).Family(wxFONTFAMILY_DEFAULT) };
-
+		m_clTextFont = wxFontInfo(requestedFontSize).Family(wxFONTFAMILY_SCRIPT);
 		m_iTextFontSize = requestedFontSize;
+
 		m_pclDC->SetFont(m_clTextFont);
+		m_fTextFontValid = true;
+	}		
+	else if (!m_fTextFontValid)
+	{
+		m_pclDC->SetFont(m_clTextFont);
+		m_fTextFontValid = true;
 	}
 
 	const auto wxColor = ToWxColour(color);
 
 	if (!m_fTextColorValid || m_clTextColor != wxColor)
 	{
-		m_clTextColor = wxColor;
-		m_fTextColorValid = true;
+		m_clTextColor = wxColor;		
 		m_pclDC->SetTextForeground(m_clTextColor);
+
+		m_fTextColorValid = true;
 	}
 
-	m_pclDC->DrawText(text, static_cast<int>(std::round(pos.m_tX)), static_cast<int>(std::round(pos.m_tY)));
+	m_pclDC->DrawText(text, ToWxPoint(pos));	
 }

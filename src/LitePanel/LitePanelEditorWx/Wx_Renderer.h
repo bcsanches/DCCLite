@@ -24,6 +24,8 @@ class Wx_Renderer : public LitePanel::Render::IRenderer
 		inline void BeginFrame(wxDC &dc)
 		{
 			m_pclDC = &dc;
+
+			m_fTextColorValid = m_fTextFontValid = false;
 		}
 
 		inline void EndFrame()
@@ -49,8 +51,10 @@ class Wx_Renderer : public LitePanel::Render::IRenderer
 		wxFont m_clTextFont;
 		int m_iTextFontSize = 0;
 
-		wxColour m_clTextColor;
-		bool m_fTextColorValid = false;
+		wxColour m_clTextColor;		
 
 		std::size_t m_uClipDepth = 0;
+
+		bool m_fTextColorValid = false;
+		bool m_fTextFontValid = false;
 };
