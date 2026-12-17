@@ -73,6 +73,7 @@ namespace LitePanel::Gui
 			void InitMenuBar();
 
 			void SetStatusMessage(const wxString &message, StatusBarRegion region = StatusBarRegion::MESSAGE);
+			void UpdateTileStatus(const LitePanel::TileCoord_t &position);
 
 		private:
 			ToolManager m_clToolManager;

@@ -50,6 +50,9 @@ namespace LitePanel::Gui
 				std::make_unique<LitePanel::InsertRailCmd>(std::move(railObj))
 			}
 		);
+
+		//force a refresh on status to update block information
+		this->UpdateTileStatus(coord);
 	}
 
 	void MainFrame::ExecuteInsertJunctionRailCmd(std::unique_ptr<LitePanel::JunctionRailObject> railObj)
@@ -571,6 +574,22 @@ namespace LitePanel::Gui
 		proc(tilePos.value());
 	}
 
+	void MainFrame::UpdateTileStatus(const LitePanel::TileCoord_t &position)
+	{
+		SetStatusMessage(wxString::Format("Tile: %d, %d", position.m_tX, position.m_tY), StatusBarRegion::TILE_COORDINATES);
+
+		auto panel = m_pclDocument->GetPanel();
+
+		if (auto blockIndex = panel->TryGetBlockAt(position))
+		{
+			SetStatusMessage(wxString::Format("Block: %d", blockIndex.GetValue()), StatusBarRegion::BLOCK_INFORMATION);
+		}
+		else
+		{
+			SetStatusMessage("Block: None", StatusBarRegion::BLOCK_INFORMATION);
+		}
+	}
+
 	void MainFrame::OnTileUnderMouseChanged(LitePanel::Gui::TileEvent &event)
 	{
 		event.Skip();
@@ -594,16 +613,7 @@ namespace LitePanel::Gui
 		{
 			const auto &tile = position.value();
 
-			SetStatusMessage(wxString::Format("Tile: %d, %d", tile.m_tX, tile.m_tY), StatusBarRegion::TILE_COORDINATES);
-			
-			if (auto blockIndex = panel->TryGetBlockAt(tile))
-			{
-				SetStatusMessage(wxString::Format("Block: %d", blockIndex.GetValue(), StatusBarRegion::BLOCK_INFORMATION));
-			}
-			else
-			{
-				SetStatusMessage("Block: None", StatusBarRegion::BLOCK_INFORMATION);
-			}
+			this->UpdateTileStatus(tile);			
 
 			if (!m_pclMouseShadow)
 			{
