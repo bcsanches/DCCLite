@@ -8,8 +8,7 @@
 // This Source Code Form is "Incompatible With Secondary Licenses", as
 // defined by the Mozilla Public License, v. 2.0.
 
-
-#include <wx/wx.h>
+#include "LitePanelApp.h"
 
 #include <wx/cmdproc.h>
 #include <wx/object.h>
@@ -24,7 +23,7 @@
 
 #include <LitePanelLib/Render/ColorStyle.h>
 
-#include "LitePanelApp.h"
+
 #include "MainFrame.h"
 #include "PanelDocument.h"
 #include "PanelDocumentView.h"
@@ -40,11 +39,12 @@ namespace LitePanel::Gui
 {		
 	bool LiteApp::OnInit()
 	{
-		auto docManager = new wxDocManager();
-		docManager->SetMaxDocsOpen(1);
+		m_upDocManager = std::make_unique<wxDocManager>();
+		m_upDocManager->SetMaxDocsOpen(1);		
 
+		//Doc manager will take care of deleting it...
 		new wxDocTemplate(
-			docManager,
+			m_upDocManager.get(),
 			"Panel files",		//short description
 			"*.panel",			//filter
 			"panel",			//default folder
@@ -55,9 +55,9 @@ namespace LitePanel::Gui
 			CLASSINFO(LitePanel::Gui::PanelDocumentView)
 		);
 
-		m_pclMainFrame = new MainFrame(docManager);
+		m_pclMainFrame = new MainFrame(m_upDocManager.get());
 
-		docManager->CreateNewDocument();
+		m_upDocManager->CreateNewDocument();
 
 		m_pclMainFrame->Show(true);		
 
@@ -92,7 +92,7 @@ namespace LitePanel::Gui
 
 	int LiteApp::OnExit()
 	{
-		delete wxDocManager::GetDocumentManager();
+		m_upDocManager.reset();
 
 		return wxApp::OnExit();
 	}

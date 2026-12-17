@@ -43,6 +43,8 @@ namespace LitePanel
 				m_tBlockIndex = blockIndex;
 			}
 
+			FloatPoint_t GetBlockLabelPosition() const noexcept;
+
 			static constexpr auto TYPE_NAME = "RailObject";
 
 		protected:

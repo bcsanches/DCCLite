@@ -37,11 +37,10 @@ namespace LitePanel::Render
 		uint8_t m_uDiagonalLineWidth;
 	};
 
-	constexpr auto MAX_ZOOM_LEVELS = 5;
+	constexpr auto MAX_ZOOM_LEVELS = 4;
 
 	constexpr ScaleInfo g_tScales[MAX_ZOOM_LEVELS] =
-	{
-		{8, 2, 3},
+	{		
 		{16, 3, 5},
 		{32, 6, 16},
 		{64, 12, 32},
@@ -331,7 +330,8 @@ namespace LitePanel::Render
 							{
 								const auto str = fmt::format("{}", blockIndex.GetValue());
 
-								const auto textPos = tileWorldOrigin + FloatPoint_t{2.0f, 2.0f };
+								const auto labelOffset = railObject->GetBlockLabelPosition() * static_cast<float>(m_tViewHelper.m_stInfo.m_uTileSize);
+								const auto textPos = tileWorldOrigin + labelOffset;
 
 								renderer.DrawText(
 									5.0f,

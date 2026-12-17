@@ -44,6 +44,54 @@ namespace LitePanel
 		stream.AddIntValue("nextTile", static_cast<int>(m_tLink.GetNext()));
 	}
 
+	FloatPoint_t RailObject::GetBlockLabelPosition() const noexcept
+	{
+		const auto previous = m_tLink.GetPrevious();
+		const auto next = m_tLink.GetNext();
+
+		static constexpr FloatPoint_t directions[8] =
+		{
+			{ 1.0f,  0.0f },	// EAST
+			{ 1.0f, -1.0f },	// NORTHEAST
+			{ 0.0f, -1.0f },	// NORTH
+			{ -1.0f, -1.0f },	// NORTHWEST
+			{ -1.0f,  0.0f },	// WEST
+			{ -1.0f,  1.0f },	// SOUTHWEST
+			{ 0.0f,  1.0f },	// SOUTH
+			{ 1.0f,  1.0f }		// SOUTHEAST
+		};
+
+		if (m_tLink.IsStraight())
+		{
+			if ((previous == ObjectAngles::EAST) || (previous == ObjectAngles::WEST))
+				return { 0.5f, 0.2f };
+
+			if ((previous == ObjectAngles::NORTH) || (previous == ObjectAngles::SOUTH))
+				return { 0.2f, 0.5f };
+
+			if ((previous == ObjectAngles::NORTHWEST) || (previous == ObjectAngles::SOUTHEAST))
+				return { 0.2f, 0.65f };
+
+			return { 0.2f, 0.2f };
+		}
+
+		if ((previous == ObjectAngles::EAST && next == ObjectAngles::SOUTHWEST) ||
+			(previous == ObjectAngles::SOUTHWEST && next == ObjectAngles::EAST))
+		{
+			return { 0.7f, 0.75f };
+		}
+
+		if((previous == ObjectAngles::WEST && next == ObjectAngles::SOUTHEAST) ||
+			(previous == ObjectAngles::SOUTHEAST && next == ObjectAngles::WEST))
+		{
+			return { 0.25f, 0.75f };
+		}
+
+		const auto direction = directions[static_cast<unsigned>(previous)] + directions[static_cast<unsigned>(next)];
+
+		return { 0.5f - direction.m_tX * 0.2f, 0.5f - direction.m_tY * 0.2f};
+	}
+
 	SimpleRailObject::SimpleRailObject(const TileCoord_t& position, const RailLink link, const BlockSplitTypes splitTypes) :
 		RailObject(position, link),		
 		m_kBlockSplit(splitTypes)

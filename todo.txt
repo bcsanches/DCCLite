@@ -279,8 +279,7 @@ LitePanel
 ---------
 
 - Add scroll bars
-- Draw block numbers
-- Draw tile numbers
+- Make draw block numbers smarter
 - Improve status bar to show block data
 
 LitePanelSDL

@@ -11,6 +11,7 @@
 #pragma once
 
 #include <wx/wx.h>
+#include <wx/docview.h>
 
 namespace LitePanel::Gui
 {
@@ -31,7 +32,8 @@ namespace LitePanel::Gui
 			int OnExit() override;
 
 		private:
-			MainFrame *m_pclMainFrame = nullptr;
+			MainFrame						*m_pclMainFrame = nullptr;
+			std::unique_ptr<wxDocManager>	m_upDocManager;
 	};
 }
 
