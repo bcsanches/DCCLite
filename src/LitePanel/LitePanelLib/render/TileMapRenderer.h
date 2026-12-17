@@ -37,6 +37,13 @@ namespace LitePanel::Render
 		unsigned	m_uDiagonalLineWidth;
 	};
 
+	struct ScrollInfo
+	{
+		FloatSize_t		m_szMap;		//The total map size in pixels
+		FloatSize_t		m_szView;		//The view size in pixels (client size)
+		FloatPoint_t	m_tPosition;	//The view position in pixels (origin)
+	};
+
 	enum TileMapRendererFlags
 	{		
 		TileMapRendererFlags_CenterMap = 0x01,

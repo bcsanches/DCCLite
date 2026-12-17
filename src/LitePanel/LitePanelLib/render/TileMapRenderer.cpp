@@ -49,11 +49,7 @@ namespace LitePanel::Render
 
 	struct RenderArgs
 	{
-		//Visible screen rect size in pixels (how many pixels we will draw or client rect on GUI)
-		FloatSize_t m_tViewClientSize;
-
-		//View position in world space - upper left corner
-		FloatPoint_t m_tViewOrigin;
+		ScrollInfo m_tScrollInfo;
 
 		//First visible tile on view (upper left corner)
 		TileCoord_t m_tTilePos_FirstOrigin;
@@ -63,15 +59,7 @@ namespace LitePanel::Render
 
 		//Number of visible tiles that can fit on screen, including partially visible tiles on screen borders
 		//if any of this one is zero, no visible tiles
-		TileCoord_t m_tNumVisibleTiles;
-
-		//
-		//The size in pixels of the tile map (may be bigger than ViewClientSize)
-		FloatSize_t m_tTileMapScreenSize;
-
-		//
-		//The tile map origin, may be negative due to scroll
-		//FloatPoint_t m_tTileMapScreenOrigin;
+		TileCoord_t m_tNumVisibleTiles;		
 	};
 
 	#define CURRENT_TILE_SIZE (g_tScales[m_stInfo.m_uZoomLevel].m_uTileSize)
@@ -235,12 +223,12 @@ namespace LitePanel::Render
 
 		RenderArgs rargs;		
 
-		rargs.m_tViewClientSize = m_ptClientSize;
-		rargs.m_tViewOrigin = m_ptOrigin;
+		rargs.m_tScrollInfo.m_szView = m_ptClientSize;
+		rargs.m_tScrollInfo.m_tPosition = m_ptOrigin;
 
 		const auto &tileMapSize = m_pclTileMap->GetSize();
 
-		rargs.m_tTileMapScreenSize = TileMapSizeToFloat(tileMapSize) * static_cast<float>(m_tViewHelper.m_stInfo.m_uTileSize);
+		rargs.m_tScrollInfo.m_szMap = TileMapSizeToFloat(tileMapSize) * static_cast<float>(m_tViewHelper.m_stInfo.m_uTileSize);
 
 		rargs.m_tTilePos_FirstOrigin = m_tViewHelper.WorldToTileFloor(m_ptOrigin);				
 
@@ -291,8 +279,8 @@ namespace LitePanel::Render
 		auto rargs = this->MakeRenderArgs();
 
 		const FloatPoint_t borderSize{
-			std::min(rargs.m_tTileMapScreenSize.m_tWidth, m_ptClientSize.m_tWidth),
-			std::min(rargs.m_tTileMapScreenSize.m_tHeight, m_ptClientSize.m_tHeight)
+			std::min(rargs.m_tScrollInfo.m_szMap.m_tWidth, m_ptClientSize.m_tWidth),
+			std::min(rargs.m_tScrollInfo.m_szMap.m_tHeight, m_ptClientSize.m_tHeight)
 		};
 		
 		renderer.DrawFilledRect(m_ptMapOffset, borderSize, colorStyle.m_tBackground);
@@ -358,9 +346,9 @@ namespace LitePanel::Render
 			auto tileWorldPos = IntPointToFloat(tilePos * m_tViewHelper.m_stInfo.m_uTileSize);
 
 			renderer.DrawLine(
-				tileWorldPos - rargs.m_tViewOrigin + m_ptMapOffset,
+				tileWorldPos - rargs.m_tScrollInfo.m_tPosition + m_ptMapOffset,
 				FloatPoint_t{ 
-					tileWorldPos.m_tX - rargs.m_tViewOrigin.m_tX + m_ptMapOffset.m_tX,
+					tileWorldPos.m_tX - rargs.m_tScrollInfo.m_tPosition.m_tX + m_ptMapOffset.m_tX,
 					static_cast<float>((rargs.m_tNumVisibleTiles.m_tY) * m_tViewHelper.m_stInfo.m_uTileSize) + m_ptMapOffset.m_tY
 				},
 				colorStyle.m_tGridLine
@@ -375,10 +363,10 @@ namespace LitePanel::Render
 			auto tileWorldPos = IntPointToFloat(tilePos * m_tViewHelper.m_stInfo.m_uTileSize);
 
 			renderer.DrawLine(
-				tileWorldPos - rargs.m_tViewOrigin + m_ptMapOffset,
+				tileWorldPos - rargs.m_tScrollInfo.m_tPosition + m_ptMapOffset,
 				FloatPoint_t{ 
 					static_cast<float>((rargs.m_tNumVisibleTiles.m_tX) * m_tViewHelper.m_stInfo.m_uTileSize) + m_ptMapOffset.m_tX,
-					tileWorldPos.m_tY - rargs.m_tViewOrigin.m_tY + m_ptMapOffset.m_tY
+					tileWorldPos.m_tY - rargs.m_tScrollInfo.m_tPosition.m_tY + m_ptMapOffset.m_tY
 				},
 				colorStyle.m_tGridLine
 			);
@@ -403,7 +391,7 @@ namespace LitePanel::Render
 
 					auto tileWorldPos = TilePointToFloat(tilePos) * static_cast<float>(m_tViewHelper.m_stInfo.m_uTileSize) + tileSize;
 
-					auto screenPos = tileWorldPos - rargs.m_tViewOrigin + m_ptMapOffset;
+					auto screenPos = tileWorldPos - rargs.m_tScrollInfo.m_tPosition + m_ptMapOffset;
 
 					renderer.DrawText(
 						5.0f,
