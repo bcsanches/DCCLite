@@ -49,17 +49,17 @@ namespace LitePanel::Render
 
 	struct RenderArgs
 	{
-		ScrollInfo m_tScrollInfo;
+		ViewportInfo m_tViewport;
 
 		//First visible tile on view (upper left corner)
-		TileCoord_t m_tTilePos_FirstOrigin;
+		TileCoord_t m_ptTilePos_FirstOrigin;
 
 		//The last visible tile on view (right bottom corner)
-		TileCoord_t m_tTilePos_LastVisible;
+		TileCoord_t m_ptTilePos_LastVisible;
 
 		//Number of visible tiles that can fit on screen, including partially visible tiles on screen borders
 		//if any of this one is zero, no visible tiles
-		TileCoord_t m_tNumVisibleTiles;		
+		TileMapSize_t m_szNumVisibleTiles;		
 	};
 
 	#define CURRENT_TILE_SIZE (g_tScales[m_stInfo.m_uZoomLevel].m_uTileSize)
@@ -223,31 +223,30 @@ namespace LitePanel::Render
 
 		RenderArgs rargs;		
 
-		rargs.m_tScrollInfo.m_szView = m_ptClientSize;
-		rargs.m_tScrollInfo.m_tPosition = m_ptOrigin;
+		rargs.m_tViewport.m_szView = m_ptClientSize;		
 
 		const auto &tileMapSize = m_pclTileMap->GetSize();
 
-		rargs.m_tScrollInfo.m_szMap = TileMapSizeToFloat(tileMapSize) * static_cast<float>(m_tViewHelper.m_stInfo.m_uTileSize);
+		rargs.m_tViewport.m_szMap = TileMapSizeToFloat(tileMapSize) * static_cast<float>(m_tViewHelper.m_stInfo.m_uTileSize);
 
-		rargs.m_tTilePos_FirstOrigin = m_tViewHelper.WorldToTileFloor(m_ptOrigin);				
+		rargs.m_ptTilePos_FirstOrigin = m_tViewHelper.WorldToTileFloor(m_ptOrigin);				
 
 		auto fvisibleTiles = m_ptClientSize / static_cast<float>(m_tViewHelper.m_stInfo.m_uTileSize);
 
-		rargs.m_tNumVisibleTiles.m_tX = static_cast<TileCoord_t::Type_t>(roundf(fvisibleTiles.m_tWidth));
-		rargs.m_tNumVisibleTiles.m_tY = static_cast<TileCoord_t::Type_t>(roundf(fvisibleTiles.m_tHeight));
+		rargs.m_szNumVisibleTiles.m_tWidth = static_cast<TileCoord_t::Type_t>(roundf(fvisibleTiles.m_tWidth));
+		rargs.m_szNumVisibleTiles.m_tHeight = static_cast<TileCoord_t::Type_t>(roundf(fvisibleTiles.m_tHeight));
 
-		rargs.m_tTilePos_LastVisible.m_tX = std::min(
-			static_cast<TileCoord_t::Type_t>(rargs.m_tNumVisibleTiles.m_tX + rargs.m_tTilePos_FirstOrigin.m_tX), 
+		rargs.m_ptTilePos_LastVisible.m_tX = std::min(
+			static_cast<TileCoord_t::Type_t>(rargs.m_szNumVisibleTiles.m_tWidth + rargs.m_ptTilePos_FirstOrigin.m_tX), 
 			static_cast<TileCoord_t::Type_t>(tileMapSize.m_tWidth - 1)
 		);
 
-		rargs.m_tTilePos_LastVisible.m_tY = std::min(
-			static_cast<TileCoord_t::Type_t>(rargs.m_tNumVisibleTiles.m_tY + rargs.m_tTilePos_FirstOrigin.m_tY), 
+		rargs.m_ptTilePos_LastVisible.m_tY = std::min(
+			static_cast<TileCoord_t::Type_t>(rargs.m_szNumVisibleTiles.m_tHeight + rargs.m_ptTilePos_FirstOrigin.m_tY), 
 			static_cast<TileCoord_t::Type_t>(tileMapSize.m_tHeight - 1)
 		);
 
-		rargs.m_tNumVisibleTiles = (rargs.m_tTilePos_LastVisible - rargs.m_tTilePos_FirstOrigin) + TileCoord_t{ 1, 1 };
+		rargs.m_szNumVisibleTiles = (rargs.m_ptTilePos_LastVisible - rargs.m_ptTilePos_FirstOrigin) + TileCoord_t{ 1, 1 };
 
 		return rargs;
 	}
@@ -279,8 +278,8 @@ namespace LitePanel::Render
 		auto rargs = this->MakeRenderArgs();
 
 		const FloatPoint_t borderSize{
-			std::min(rargs.m_tScrollInfo.m_szMap.m_tWidth, m_ptClientSize.m_tWidth),
-			std::min(rargs.m_tScrollInfo.m_szMap.m_tHeight, m_ptClientSize.m_tHeight)
+			std::min(rargs.m_tViewport.m_szMap.m_tWidth, m_ptClientSize.m_tWidth),
+			std::min(rargs.m_tViewport.m_szMap.m_tHeight, m_ptClientSize.m_tHeight)
 		};
 		
 		renderer.DrawFilledRect(m_ptMapOffset, borderSize, colorStyle.m_tBackground);
@@ -292,9 +291,9 @@ namespace LitePanel::Render
 		{
 			const auto &layer = m_pclTileMap->GetLayers()[layerIndex];
 
-			for (int x = rargs.m_tTilePos_FirstOrigin.m_tX; x <= rargs.m_tTilePos_LastVisible.m_tX; ++x)
+			for (int x = rargs.m_ptTilePos_FirstOrigin.m_tX; x <= rargs.m_ptTilePos_LastVisible.m_tX; ++x)
 			{
-				for (int y = rargs.m_tTilePos_FirstOrigin.m_tY; y <= rargs.m_tTilePos_LastVisible.m_tY; ++y)
+				for (int y = rargs.m_ptTilePos_FirstOrigin.m_tY; y <= rargs.m_ptTilePos_LastVisible.m_tY; ++y)
 				{
 					TileCoord_t tilePos{ static_cast<uint16_t>(x), static_cast<uint16_t>(y) };
 					auto *obj = layer.TryGetMapObject(tilePos);
@@ -338,35 +337,35 @@ namespace LitePanel::Render
 		}
 
 
-		for (int i = rargs.m_tTilePos_FirstOrigin.m_tX; i <= rargs.m_tTilePos_LastVisible.m_tX + 1; ++i)
+		for (int i = rargs.m_ptTilePos_FirstOrigin.m_tX; i <= rargs.m_ptTilePos_LastVisible.m_tX + 1; ++i)
 		{
 			//LitePanel::IntPoint_t tilePos{ rargs.m_tTilePos_ViewOrigin.m_tX + i, rargs.m_tTilePos_ViewOrigin.m_tY };			
-			LitePanel::IntPoint_t tilePos{ i, rargs.m_tTilePos_FirstOrigin.m_tY };
+			LitePanel::IntPoint_t tilePos{ i, rargs.m_ptTilePos_FirstOrigin.m_tY };
 
 			auto tileWorldPos = IntPointToFloat(tilePos * m_tViewHelper.m_stInfo.m_uTileSize);
 
 			renderer.DrawLine(
-				tileWorldPos - rargs.m_tScrollInfo.m_tPosition + m_ptMapOffset,
+				tileWorldPos - m_ptOrigin + m_ptMapOffset,
 				FloatPoint_t{ 
-					tileWorldPos.m_tX - rargs.m_tScrollInfo.m_tPosition.m_tX + m_ptMapOffset.m_tX,
-					static_cast<float>((rargs.m_tNumVisibleTiles.m_tY) * m_tViewHelper.m_stInfo.m_uTileSize) + m_ptMapOffset.m_tY
+					tileWorldPos.m_tX - m_ptOrigin.m_tX + m_ptMapOffset.m_tX,
+					static_cast<float>((rargs.m_szNumVisibleTiles.m_tHeight) * m_tViewHelper.m_stInfo.m_uTileSize) + m_ptMapOffset.m_tY
 				},
 				colorStyle.m_tGridLine
 			);
 		}		
 
-		for (int i = rargs.m_tTilePos_FirstOrigin.m_tY; i <= rargs.m_tTilePos_LastVisible.m_tY + 1; ++i)
+		for (int i = rargs.m_ptTilePos_FirstOrigin.m_tY; i <= rargs.m_ptTilePos_LastVisible.m_tY + 1; ++i)
 		{
 			//LitePanel::IntPoint_t tilePos{ rargs.m_tTilePos_ViewOrigin.m_tX, rargs.m_tTilePos_ViewOrigin.m_tY + i};			
-			LitePanel::IntPoint_t tilePos{ rargs.m_tTilePos_FirstOrigin.m_tX, i };
+			LitePanel::IntPoint_t tilePos{ rargs.m_ptTilePos_FirstOrigin.m_tX, i };
 
 			auto tileWorldPos = IntPointToFloat(tilePos * m_tViewHelper.m_stInfo.m_uTileSize);
 
 			renderer.DrawLine(
-				tileWorldPos - rargs.m_tScrollInfo.m_tPosition + m_ptMapOffset,
+				tileWorldPos - m_ptOrigin + m_ptMapOffset,
 				FloatPoint_t{ 
-					static_cast<float>((rargs.m_tNumVisibleTiles.m_tX) * m_tViewHelper.m_stInfo.m_uTileSize) + m_ptMapOffset.m_tX,
-					tileWorldPos.m_tY - rargs.m_tScrollInfo.m_tPosition.m_tY + m_ptMapOffset.m_tY
+					static_cast<float>((rargs.m_szNumVisibleTiles.m_tWidth) * m_tViewHelper.m_stInfo.m_uTileSize) + m_ptMapOffset.m_tX,
+					tileWorldPos.m_tY - m_ptOrigin.m_tY + m_ptMapOffset.m_tY
 				},
 				colorStyle.m_tGridLine
 			);
@@ -376,9 +375,9 @@ namespace LitePanel::Render
 
 		if (m_u32Flags & TileMapRendererFlags_ShowTileNumbers)
 		{
-			for (int x = rargs.m_tTilePos_FirstOrigin.m_tX; x <= rargs.m_tTilePos_LastVisible.m_tX; ++x)
+			for (int x = rargs.m_ptTilePos_FirstOrigin.m_tX; x <= rargs.m_ptTilePos_LastVisible.m_tX; ++x)
 			{
-				for (int y = rargs.m_tTilePos_FirstOrigin.m_tY; y <= rargs.m_tTilePos_LastVisible.m_tY; ++y)
+				for (int y = rargs.m_ptTilePos_FirstOrigin.m_tY; y <= rargs.m_ptTilePos_LastVisible.m_tY; ++y)
 				{
 					TileCoord_t tilePos{ static_cast<uint16_t>(x), static_cast<uint16_t>(y) };
 
@@ -391,7 +390,7 @@ namespace LitePanel::Render
 
 					auto tileWorldPos = TilePointToFloat(tilePos) * static_cast<float>(m_tViewHelper.m_stInfo.m_uTileSize) + tileSize;
 
-					auto screenPos = tileWorldPos - rargs.m_tScrollInfo.m_tPosition + m_ptMapOffset;
+					auto screenPos = tileWorldPos - m_ptOrigin + m_ptMapOffset;
 
 					renderer.DrawText(
 						5.0f,
