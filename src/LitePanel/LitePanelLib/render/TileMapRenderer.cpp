@@ -268,6 +268,22 @@ namespace LitePanel::Render
 		return tilePos;
 	}
 
+	ViewportInfo TileMapRenderer::GetViewportInfo() const noexcept
+	{
+		ViewportInfo info{};
+
+		info.m_szView = m_ptClientSize;
+
+		if (m_pclTileMap)
+		{
+			const auto &tileMapSize = m_pclTileMap->GetSize();
+
+			info.m_szMap = TileMapSizeToFloat(tileMapSize) * static_cast<float>(m_tViewHelper.m_stInfo.m_uTileSize);
+		}
+
+		return info;
+	}
+
 	void TileMapRenderer::Draw(IRenderer &renderer)
 	{		
 		if (!m_pclTileMap)

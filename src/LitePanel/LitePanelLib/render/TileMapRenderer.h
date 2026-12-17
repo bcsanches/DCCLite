@@ -63,6 +63,19 @@ namespace LitePanel::Render
 
 			void Draw(IRenderer &renderer);
 
+			inline FloatPoint_t GetOrigin() const noexcept
+			{
+				return m_ptOrigin;
+			}
+
+			inline void SetOrigin(const FloatPoint_t &origin) noexcept
+			{
+				m_ptOrigin = origin;
+
+				if (m_pclTileMap)
+					this->ClipOrigin();
+			}
+
 			inline void Move(FloatPoint_t delta) noexcept
 			{
 				m_ptOrigin += delta;				
@@ -95,6 +108,8 @@ namespace LitePanel::Render
 
 			void ZoomIn(const FloatPoint_t &mousePosition) noexcept;
 			void ZoomOut(const FloatPoint_t &mousePosition) noexcept;
+
+			ViewportInfo GetViewportInfo() const noexcept;
 
 		private:			
 			RenderArgs MakeRenderArgs() const;
