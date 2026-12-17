@@ -279,8 +279,9 @@ LitePanel
 ---------
 
 - Add scroll bars
-- Make draw block numbers smarter
-- Improve status bar to show block data
+- File new that allow tile map size
+- Fix save and load code
+- Store last used panel somewhere
 
 LitePanelSDL
 ------------
