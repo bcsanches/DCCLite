@@ -595,6 +595,15 @@ namespace LitePanel::Gui
 			const auto &tile = position.value();
 
 			SetStatusMessage(wxString::Format("Tile: %d, %d", tile.m_tX, tile.m_tY), StatusBarRegion::TILE_COORDINATES);
+			
+			if (auto blockIndex = panel->TryGetBlockAt(tile))
+			{
+				SetStatusMessage(wxString::Format("Block: %d", blockIndex.GetValue(), StatusBarRegion::BLOCK_INFORMATION));
+			}
+			else
+			{
+				SetStatusMessage("Block: None", StatusBarRegion::BLOCK_INFORMATION);
+			}
 
 			if (!m_pclMouseShadow)
 			{

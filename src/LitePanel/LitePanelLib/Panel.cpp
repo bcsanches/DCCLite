@@ -335,6 +335,18 @@ namespace LitePanel
 		this->RegisterTempObject(std::move(obj));
 	}
 
+	const BlockIndex Panel::TryGetBlockAt(const TileCoord_t &position) const
+	{
+		auto obj = m_mapTileMap.TryGetMapObject(position, kRAIL_LAYER);
+
+		if (auto railObj = dynamic_cast<const SimpleRailObject *>(obj))
+		{
+			return railObj->GetBlockIndex();			
+		}
+
+		return {};
+	}
+
 	void Panel::Save(JsonOutputStream_t &stream) const
 	{
 		auto tileMapObj = stream.AddObject("tileMap");
