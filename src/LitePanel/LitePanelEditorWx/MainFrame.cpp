@@ -18,6 +18,7 @@ namespace LitePanel::Gui
 		ID_VIEW_BLOCK_NUMBERS
 	};
 
+
 	void MainFrame::SetCurrentView(PanelDocumentView &view)
 	{
 		m_pclDocument = static_cast<PanelDocument *>(view.GetDocument());
@@ -98,10 +99,18 @@ namespace LitePanel::Gui
 
 		this->InitMenuBar();
 
-		CreateStatusBar();
+		CreateStatusBar(3);
 
-		SetStatusText("Welcome to LitePanel Editor!");
+		const int statusWidths[] = 
+		{
+			-5, // Messages
+			-2, // Tile coordinates
+			-3  // Block information
+		};
 
+		SetStatusWidths(3, statusWidths);
+
+		this->SetStatusMessage("Welcome to LitePanel Editor!");		
 		this->InitTools(toolPalette, toolGrid);
 
 		toolPalette->FitInside();
@@ -514,6 +523,11 @@ namespace LitePanel::Gui
 					);
 	}
 
+	void MainFrame::SetStatusMessage(const wxString &message, StatusBarRegion region)
+	{
+		SetStatusText(message, static_cast<int>(region));
+	}
+
 	void MainFrame::OnViewTileNumbers(wxCommandEvent &event)
 	{
 		m_pclMapCanvas->SetRenderFlag(LitePanel::Render::TileMapRendererFlags_ShowTileNumbers, event.IsChecked());
@@ -567,6 +581,9 @@ namespace LitePanel::Gui
 
 		if (!position)
 		{
+			this->SetStatusMessage("", StatusBarRegion::TILE_COORDINATES);
+			this->SetStatusMessage("", StatusBarRegion::BLOCK_INFORMATION);			
+
 			if (m_pclMouseShadow)
 			{
 				panel->UnregisterTempObject(*m_pclMouseShadow);
@@ -575,6 +592,10 @@ namespace LitePanel::Gui
 		}
 		else
 		{
+			const auto &tile = position.value();
+
+			SetStatusMessage(wxString::Format("Tile: %d, %d", tile.m_tX, tile.m_tY), StatusBarRegion::TILE_COORDINATES);
+
 			if (!m_pclMouseShadow)
 			{
 				auto obj = std::make_unique<LitePanel::QuadObject>(position.value(), LitePanel::Render::GetCurrentColorStyle().m_tTileHighLight);

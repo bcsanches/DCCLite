@@ -41,6 +41,15 @@ namespace LitePanel::Gui
 
 	class MainFrame : public wxDocParentFrame
 	{
+		enum class StatusBarRegion : int
+		{
+			MESSAGE,
+			TILE_COORDINATES,
+			BLOCK_INFORMATION,
+
+			COUNT
+		};
+
 		public:
 			MainFrame(wxDocManager *manager);
 
@@ -62,6 +71,8 @@ namespace LitePanel::Gui
 
 			void InitTools(wxWindow *toolPalette, wxSizer *toolGrid);
 			void InitMenuBar();
+
+			void SetStatusMessage(const wxString &message, StatusBarRegion region = StatusBarRegion::MESSAGE);
 
 		private:
 			ToolManager m_clToolManager;
