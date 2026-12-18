@@ -27,6 +27,9 @@ namespace LitePanel::Gui
 			void OnDraw(wxDC &dc) override;
 
 		private:
+			void UpdateScrollbars();
+
+		private:
 			Wx_Renderer m_clRenderer;
 	};
 }

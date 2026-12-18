@@ -13,7 +13,7 @@
 namespace LitePanel::Gui
 {
 	Wx_Canvas::Wx_Canvas(wxWindow *parent, int id) :
-		wxPanel(parent, id)
+		wxScrolledWindow(parent, id)
 	{
 		Bind(wxEVT_PAINT, &Wx_Canvas::OnPaint, this);
 		Bind(wxEVT_ERASE_BACKGROUND, &Wx_Canvas::OnEraseBackground, this);

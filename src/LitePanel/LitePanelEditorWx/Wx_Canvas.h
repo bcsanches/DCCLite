@@ -14,7 +14,7 @@
 
 namespace LitePanel::Gui
 {
-	class Wx_Canvas : public wxPanel
+	class Wx_Canvas : public wxScrolledWindow
 	{
 		public:
 			Wx_Canvas(wxWindow *parent, int id = -1);
