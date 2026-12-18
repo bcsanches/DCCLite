@@ -125,10 +125,30 @@ namespace LitePanel::Gui
 					static_cast<float>(event.GetY())
 				};
 
-				if (event.GetWheelRotation() > 0)
-					m_clTileMapRenderer.ZoomIn(mousePosition);
+				if (event.ControlDown())
+				{
+					if (event.GetWheelRotation() > 0)
+						m_clTileMapRenderer.ZoomIn(mousePosition);
+					else
+						m_clTileMapRenderer.ZoomOut(mousePosition);
+				}
 				else
-					m_clTileMapRenderer.ZoomOut(mousePosition);
+				{
+					const int wheelDelta = event.GetWheelDelta();
+					const int rotation = event.GetWheelRotation();
+
+					const float scrollAmount = static_cast<float>(event.GetLinesPerAction() * rotation / wheelDelta);
+
+					FloatPoint_t delta{ 0.0f, scrollAmount * 32.0f };
+
+					if (event.ShiftDown())
+					{
+						delta.m_tX = delta.m_tY;
+						delta.m_tY = 0.0f;
+					}
+
+					m_clTileMapRenderer.Move(delta * -1.0f);
+				}
 
 				RequestDraw();
 			}

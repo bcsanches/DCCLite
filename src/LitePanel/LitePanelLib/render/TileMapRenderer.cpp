@@ -295,12 +295,8 @@ namespace LitePanel::Render
 		auto &colorStyle = GetCurrentColorStyle();
 
 		auto rargs = this->MakeRenderArgs();
-
-		const FloatPoint_t borderSize{
-			std::min(rargs.m_tViewport.m_szMap.m_tWidth, m_ptClientSize.m_tWidth),
-			std::min(rargs.m_tViewport.m_szMap.m_tHeight, m_ptClientSize.m_tHeight)
-		};
 		
+		const auto borderSize = rargs.m_tViewport.m_szMap;		
 		renderer.DrawFilledRect(m_ptMapOffset, borderSize, colorStyle.m_tBackground);		
 
 		const FloatPoint_t tileSize{ static_cast<float>(m_tViewHelper.m_stInfo.m_uTileSize), static_cast<float>(m_tViewHelper.m_stInfo.m_uTileSize) };
@@ -393,7 +389,9 @@ namespace LitePanel::Render
 		}
 
 		//map border
-		renderer.DrawRect(m_ptMapOffset, borderSize, colorStyle.m_tTileMapBorder);
+		const auto borderOrigin = m_ptMapOffset - m_ptOrigin;		
+
+		renderer.DrawRect(borderOrigin, borderSize, colorStyle.m_tTileMapBorder);
 
 		if (m_u32Flags & TileMapRendererFlags_ShowTileNumbers)
 		{

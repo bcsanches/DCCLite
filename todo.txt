@@ -278,7 +278,6 @@ Talks directly with EngineDriverServer
 LitePanel
 ---------
 
-- Add scroll bars
 - File new that allow tile map size
 - Fix save and load code
 - Store last used panel somewhere
