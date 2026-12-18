@@ -24,10 +24,12 @@ namespace LitePanel::Gui
 			~Wx_TileMapCanvas() = default;			
 
 		protected:
-			void OnDraw(wxDC &dc) override;
+			void OnDraw(wxDC &dc) override;		
 
 		private:
 			void UpdateScrollbars();
+
+			void OnScroll(wxScrollWinEvent &event);
 
 		private:
 			Wx_Renderer m_clRenderer;

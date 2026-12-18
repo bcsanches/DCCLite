@@ -93,14 +93,19 @@ namespace LitePanel::Gui
 				m_fPendingDraw = false;
 			}
 
-			void UpdateScrollbars()
+			const LitePanel::Render::ViewportInfo GetTileMapViewportInfo() const noexcept
 			{
-				const auto viewport = m_clTileMapRenderer.GetViewportInfo();
+				return m_clTileMapRenderer.GetViewportInfo();
+			}
 
-				// Configurar as barras usando:
-				// viewport.m_szMap
-				// viewport.m_szView
-				// m_clTileMapRenderer.GetOrigin()
+			LitePanel::FloatPoint_t GetTileMapOrigin() const noexcept
+			{
+				return m_clTileMapRenderer.GetOrigin();
+			}
+
+			void SetTileMapOrigin(const LitePanel::FloatPoint_t &origin) noexcept
+			{
+				m_clTileMapRenderer.SetOrigin(origin);
 			}
 
 		private:

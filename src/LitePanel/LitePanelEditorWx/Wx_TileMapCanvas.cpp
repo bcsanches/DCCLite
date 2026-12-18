@@ -10,12 +10,15 @@
 
 #include "Wx_TileMapCanvas.h"
 
+#include <cmath>
+
 namespace LitePanel::Gui
 {
 	Wx_TileMapCanvas::Wx_TileMapCanvas(wxWindow *parent, int id) :
 		TileMapCanvasBase<Wx_Canvas>{ parent, id }
 	{
-		//empty
+		this->Bind(wxEVT_SCROLLWIN_THUMBTRACK, &Wx_TileMapCanvas::OnScroll, this);
+		this->Bind(wxEVT_SCROLLWIN_THUMBRELEASE, &Wx_TileMapCanvas::OnScroll, this);
 	}
 
 	void Wx_TileMapCanvas::OnDraw(wxDC &dc)
@@ -35,6 +38,39 @@ namespace LitePanel::Gui
 			}
 		);
 
+		this->UpdateScrollbars();
+
 		m_clRenderer.EndFrame();
+	}
+
+	void Wx_TileMapCanvas::OnScroll(wxScrollWinEvent &event)
+	{
+		auto origin = this->GetTileMapOrigin();
+
+		if (event.GetOrientation() == wxHORIZONTAL)
+			origin.m_tX = static_cast<float>(event.GetPosition());
+		else
+			origin.m_tY = static_cast<float>(event.GetPosition());
+
+		this->SetTileMapOrigin(origin);
+	}
+
+	void Wx_TileMapCanvas::UpdateScrollbars()
+	{
+		const auto viewport = this->GetTileMapViewportInfo();
+		const auto origin = this->GetTileMapOrigin();
+
+		const int mapWidth = static_cast<int>(std::ceil(viewport.m_szMap.m_tWidth));
+		const int mapHeight = static_cast<int>(std::ceil(viewport.m_szMap.m_tHeight));
+
+		const int scrollX = static_cast<int>(std::floor(origin.m_tX));
+		const int scrollY = static_cast<int>(std::floor(origin.m_tY));
+
+		this->SetScrollbars(
+			1, 1,					//pixels per unit
+			mapWidth, mapHeight,	//number of units
+			scrollX, scrollY,		//scroll position
+			true					//no refresh
+		);
 	}
 }
