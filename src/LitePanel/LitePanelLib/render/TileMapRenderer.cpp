@@ -301,8 +301,7 @@ namespace LitePanel::Render
 			std::min(rargs.m_tViewport.m_szMap.m_tHeight, m_ptClientSize.m_tHeight)
 		};
 		
-		renderer.DrawFilledRect(m_ptMapOffset, borderSize, colorStyle.m_tBackground);
-		//renderer.DrawFilledRect(m_ptMapOffset, borderEnd, LP_COL32(255, 0, 255, 255));
+		renderer.DrawFilledRect(m_ptMapOffset, borderSize, colorStyle.m_tBackground);		
 
 		const FloatPoint_t tileSize{ static_cast<float>(m_tViewHelper.m_stInfo.m_uTileSize), static_cast<float>(m_tViewHelper.m_stInfo.m_uTileSize) };
 
@@ -355,8 +354,11 @@ namespace LitePanel::Render
 			}
 		}
 
+		//
+		//
+		//Draw grid lines
 
-		for (int i = rargs.m_ptTilePos_FirstOrigin.m_tX; i <= rargs.m_ptTilePos_LastVisible.m_tX + 1; ++i)
+		for (int i = rargs.m_ptTilePos_FirstOrigin.m_tX + 1; i <= rargs.m_ptTilePos_LastVisible.m_tX; ++i)
 		{
 			//LitePanel::IntPoint_t tilePos{ rargs.m_tTilePos_ViewOrigin.m_tX + i, rargs.m_tTilePos_ViewOrigin.m_tY };			
 			LitePanel::IntPoint_t tilePos{ i, rargs.m_ptTilePos_FirstOrigin.m_tY };
@@ -373,7 +375,7 @@ namespace LitePanel::Render
 			);
 		}		
 
-		for (int i = rargs.m_ptTilePos_FirstOrigin.m_tY; i <= rargs.m_ptTilePos_LastVisible.m_tY + 1; ++i)
+		for (int i = rargs.m_ptTilePos_FirstOrigin.m_tY + 1; i <= rargs.m_ptTilePos_LastVisible.m_tY; ++i)
 		{
 			//LitePanel::IntPoint_t tilePos{ rargs.m_tTilePos_ViewOrigin.m_tX, rargs.m_tTilePos_ViewOrigin.m_tY + i};			
 			LitePanel::IntPoint_t tilePos{ rargs.m_ptTilePos_FirstOrigin.m_tX, i };
@@ -390,7 +392,8 @@ namespace LitePanel::Render
 			);
 		}
 
-		//renderer.DrawRect(m_ptMapOffset, borderSize, colorStyle.m_tTileMapBorder);		
+		//map border
+		renderer.DrawRect(m_ptMapOffset, borderSize, colorStyle.m_tTileMapBorder);
 
 		if (m_u32Flags & TileMapRendererFlags_ShowTileNumbers)
 		{

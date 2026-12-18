@@ -25,7 +25,7 @@ namespace LitePanel::Render
 	const ColorStyle g_tLightStyle =
 	{
 		LP_COL32(000, 000, 000, 040),	//GridLine
-		LP_COL32(255, 255, 255, 255),	//Background
+		LP_COL32(240, 240, 240, 255),	//Background
 		LP_COL32(255, 255, 178, 255),	//TileHighLight
 		LP_COL32(000, 000, 000, 255),	//TileMapBorder
 		LP_COL32(000, 000, 000, 255),	//Rail
