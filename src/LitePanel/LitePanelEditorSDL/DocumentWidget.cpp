@@ -216,7 +216,7 @@ namespace dcclite::PanelEditor
 
 				ImGuiTileMapRenderer renderer(*draw_list, canvas_p0);
 
-				m_vecRenderers[i].SetupFrame(renderer, ImGuiVecToPoint(canvas_sz));
+				m_vecRenderers[i].SetupFrame(renderer, LitePanel::FloatSize_t{ ImGuiVecToPoint(canvas_sz) });
 				m_vecRenderers[i].Draw(renderer);
 
 				ImGui::EndTabItem();

@@ -59,7 +59,7 @@ namespace LitePanel::Render
 				this->UpdateViewInfo();
 			}
 
-			void SetupFrame(IRenderer &renderer, const FloatPoint_t &clientSize);
+			void SetupFrame(IRenderer &renderer, const FloatSize_t &clientSize);
 
 			void Draw(IRenderer &renderer);
 

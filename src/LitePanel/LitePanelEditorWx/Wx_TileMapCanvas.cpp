@@ -32,7 +32,7 @@ namespace LitePanel::Gui
 
 		DrawTileMap(
 			m_clRenderer,
-			LitePanel::FloatPoint_t{
+			LitePanel::FloatSize_t{
 				static_cast<float>(clientSize.GetWidth()),
 				static_cast<float>(clientSize.GetHeight())
 			}

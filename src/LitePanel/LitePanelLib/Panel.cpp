@@ -24,7 +24,7 @@ namespace LitePanel
 		kNUM_LAYERS
 	};
 
-	Panel::Panel(const TileCoord_t size, const char *name):
+	Panel::Panel(const TileMapSize_t size, const char *name):
 		m_mapTileMap(size, kNUM_LAYERS),
 		m_strName{ name }
 	{

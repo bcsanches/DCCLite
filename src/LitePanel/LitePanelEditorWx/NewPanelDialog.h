@@ -12,6 +12,8 @@
 
 #include <wx/dialog.h>
 
+#include <LitePanelLib/LitePanelLibDefs.h>
+
 class wxSpinCtrl;
 
 namespace LitePanel::Gui
@@ -21,8 +23,7 @@ namespace LitePanel::Gui
 		public:
 			explicit NewPanelDialog(wxWindow *parent);
 
-			int GetWidth() const;
-			int GetHeight() const;
+			TileMapSize_t GetPanelSize() const;			
 
 		private:
 			wxSpinCtrl *m_pclWidth = nullptr;

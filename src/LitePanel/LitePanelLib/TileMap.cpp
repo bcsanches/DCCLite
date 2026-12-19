@@ -123,7 +123,7 @@ namespace LitePanel
 	//
 	//
 
-	TileMap::TileMap(const TileCoord_t size, const unsigned numLayers)
+	TileMap::TileMap(const TileMapSize_t size, const unsigned numLayers)
 	{
 		CheckSize(size);
 
@@ -136,9 +136,9 @@ namespace LitePanel
 		}						
 	}
 
-	TileMap::TileMap(const rapidjson::Value& data) :
+	TileMap::TileMap(const rapidjson::Value &data) :
 		TileMap(
-			TileCoord_t{ static_cast<uint8_t>(data["width"].GetInt()), static_cast<uint8_t>(data["height"].GetInt()) },
+			TileMapSize_t{ static_cast<uint16_t>(data["width"].GetInt()), static_cast<uint16_t>(data["height"].GetInt()) },
 			data["layers"].Size()
 		)
 	{

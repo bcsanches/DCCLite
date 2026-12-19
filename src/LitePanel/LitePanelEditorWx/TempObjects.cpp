@@ -20,6 +20,6 @@ namespace LitePanel
 	{
 		auto sz = static_cast<FloatPoint_t::Type_t>(viewInfo.m_uTileSize);
 
-		renderer.DrawFilledRect(tileOrigin, FloatPoint_t{ sz, sz }, m_tColor);
+		renderer.DrawFilledRect(tileOrigin, FloatSize_t{ sz, sz }, m_tColor);
 	}
 }

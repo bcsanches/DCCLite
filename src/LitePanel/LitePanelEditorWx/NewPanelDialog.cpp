@@ -93,13 +93,8 @@ namespace LitePanel::Gui
 		CentreOnParent();
 	}
 
-	int NewPanelDialog::GetWidth() const
+	TileMapSize_t NewPanelDialog::GetPanelSize() const
 	{
-		return m_pclWidth->GetValue();
-	}
-
-	int NewPanelDialog::GetHeight() const
-	{
-		return m_pclHeight->GetValue();
+		return TileMapSize_t{ static_cast<uint16_t>(m_pclWidth->GetValue()), static_cast<uint16_t>(m_pclHeight->GetValue()) };
 	}
 }

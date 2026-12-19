@@ -199,9 +199,10 @@ namespace dcclite::PanelEditor
 		if (!m_fSelected)
 			return;
 
+		LitePanel::FloatSize_t buttonSize{ tileOrigin + LitePanel::FloatPoint_t{ static_cast<float>(viewInfo.m_uTileSize), static_cast<float>(viewInfo.m_uTileSize)} };
 		renderer.DrawFilledRect(
 			tileOrigin,
-			tileOrigin + LitePanel::FloatPoint_t{ static_cast<float>(viewInfo.m_uTileSize), static_cast<float>(viewInfo.m_uTileSize)},
+			buttonSize,
 			LitePanel::Render::GetCurrentColorStyle().m_tTileHighLight
 		);
 	}
@@ -363,7 +364,7 @@ namespace dcclite::PanelEditor
 
 			ImGuiTileMapRenderer renderer(*draw_list, canvas_p0);
 
-			m_clTileMapRenderer.SetupFrame(renderer, ImGuiVecToPoint(canvas_sz));
+			m_clTileMapRenderer.SetupFrame(renderer, LitePanel::FloatSize_t{ ImGuiVecToPoint(canvas_sz) });
 			m_clTileMapRenderer.Draw(renderer);
 
 			ImGui::InvisibleButton("toolbar_invisible_button", canvas_sz, ImGuiButtonFlags_MouseButtonLeft);			

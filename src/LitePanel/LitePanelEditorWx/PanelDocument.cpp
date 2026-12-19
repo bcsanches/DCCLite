@@ -21,11 +21,14 @@
 #include <rapidjson/document.h>
 #include <rapidjson/istreamwrapper.h>
 
-#include "JsonCreator/StringWriter.h"
-#include "JsonCreator/Object.h"
+#include <JsonCreator/StringWriter.h>
+#include <JsonCreator/Object.h>
 
 #include <LitePanelLib/EditCmds.h>
 #include <LitePanelLib/MapObject.h>
+
+#include "LitePanelApp.h"
+#include "NewPanelDialog.h"
 
 wxIMPLEMENT_DYNAMIC_CLASS(LitePanel::Gui::PanelDocument, wxDocument);
 
@@ -98,7 +101,14 @@ namespace LitePanel::Gui
 
 	bool PanelDocument::OnCreate(const wxString &path, long flags)
 	{
-		m_upPanel = std::make_unique<LitePanel::Panel>(LitePanel::TileCoord_t{ 32, 32 }, "Untitled");
+		NewPanelDialog dlg(wxGetApp().GetTopWindow());
+
+		if (dlg.ShowModal() != wxID_OK)
+			return false;   // user cancelled → abort document creation
+
+		const auto panelSize = dlg.GetPanelSize();
+
+		m_upPanel = std::make_unique<LitePanel::Panel>(panelSize, "Untitled");
 
 		return wxDocument::OnCreate(path, flags);
 	}

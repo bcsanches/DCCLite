@@ -82,7 +82,7 @@ namespace LitePanel::Gui
 			}
 
 		protected:
-			void DrawTileMap(LitePanel::Render::IRenderer &renderer, LitePanel::FloatPoint_t clientSize)
+			void DrawTileMap(LitePanel::Render::IRenderer &renderer, const LitePanel::FloatSize_t &clientSize)
 			{
 				if (m_pclTileMap)
 				{

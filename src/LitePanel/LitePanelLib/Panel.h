@@ -24,7 +24,7 @@ namespace LitePanel
 	class Panel
 	{
 		public:
-			Panel(const TileCoord_t size, const char *name);
+			Panel(const TileMapSize_t size, const char *name);
 			Panel(const rapidjson::Value &data);
 
 			Panel(const Panel &) = delete;

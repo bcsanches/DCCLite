@@ -40,7 +40,7 @@ namespace LitePanel
 			//empty
 		}
 
-		constexpr Size(const Point<T> &p) noexcept :
+		constexpr explicit Size(const Point<T> &p) noexcept :
 			m_tWidth{ p.m_tX },
 			m_tHeight{ p.m_tY }
 		{

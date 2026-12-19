@@ -156,7 +156,7 @@ namespace LitePanel::Render
 		this->ClipOrigin();
 	}
 
-	void TileMapRenderer::SetupFrame(IRenderer &renderer, const FloatPoint_t &clientSize)
+	void TileMapRenderer::SetupFrame(IRenderer &renderer, const FloatSize_t &clientSize)
 	{
 		m_ptClientSize = clientSize;
 
@@ -246,7 +246,7 @@ namespace LitePanel::Render
 			static_cast<TileCoord_t::Type_t>(tileMapSize.m_tHeight - 1)
 		);
 
-		rargs.m_szNumVisibleTiles = (rargs.m_ptTilePos_LastVisible - rargs.m_ptTilePos_FirstOrigin) + TileCoord_t{ 1, 1 };
+		rargs.m_szNumVisibleTiles = TileMapSize_t{ (rargs.m_ptTilePos_LastVisible - rargs.m_ptTilePos_FirstOrigin) + TileCoord_t{ 1, 1 } };
 
 		return rargs;
 	}

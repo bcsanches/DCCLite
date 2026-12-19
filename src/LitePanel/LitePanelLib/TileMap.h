@@ -60,8 +60,8 @@ namespace LitePanel
 	class TileMap
 	{
 		public:
-			TileMap(const TileCoord_t size, const unsigned numLayers = 1);
-			TileMap(const rapidjson::Value& data);
+			TileMap(const TileMapSize_t size, const unsigned numLayers = 1);
+			TileMap(const rapidjson::Value &data);
 
 			TileMap(TileMap &&) = default;
 
