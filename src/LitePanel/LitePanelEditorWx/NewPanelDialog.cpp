@@ -31,7 +31,9 @@ namespace LitePanel::Gui
 	{
 		auto mainSizer = new wxBoxSizer(wxVERTICAL);
 
-		auto dimensionsSizer = new wxFlexGridSizer(2, 2, 8, 12);
+		const int gap = FromDIP(8);		
+
+		auto dimensionsSizer = new wxFlexGridSizer(2, 2, gap, FromDIP(12));
 		dimensionsSizer->AddGrowableCol(1, 1);
 
 		dimensionsSizer->Add(
@@ -74,18 +76,19 @@ namespace LitePanel::Gui
 
 		dimensionsSizer->Add(m_pclHeight, 1, wxEXPAND);
 
+		const int border = FromDIP(12);
 		mainSizer->Add(
 			dimensionsSizer,
 			1,
 			wxALL | wxEXPAND,
-			12					//border
+			border					//border
 		);
 
 		mainSizer->Add(
 			CreateStdDialogButtonSizer(wxOK | wxCANCEL),
 			0,
 			wxALL | wxALIGN_RIGHT,
-			8					//border
+			gap					//border
 		);
 
 		SetSizerAndFit(mainSizer);
