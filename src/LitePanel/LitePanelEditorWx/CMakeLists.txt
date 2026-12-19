@@ -6,7 +6,8 @@ set(LitePanelWx_SRCS
 	GL_Renderer.cpp
 	GL_TileMapCanvas.cpp
 	LitePanelApp.cpp 
-	MainFrame.cpp     
+	MainFrame.cpp
+	NewPanelDialog.cpp
 	PanelDocument.cpp
 	PanelDocumentView.cpp	
 	TempObjects.cpp
@@ -24,6 +25,7 @@ set(LitePanelWx_HDRS
 	GL_TileMapCanvas.h
 	LitePanelApp.h
 	MainFrame.h
+	NewPanelDialog.h
 	PanelDocument.h
 	PanelDocumentView.h	
 	RenderTimer.h
