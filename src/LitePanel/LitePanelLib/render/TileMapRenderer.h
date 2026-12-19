@@ -81,13 +81,7 @@ namespace LitePanel::Render
 				m_ptOrigin += delta;				
 			}
 
-			inline void SetTileMap(const TileMap *map)
-			{
-				m_pclTileMap = map;
-
-				m_ptOrigin = {};
-				m_tViewHelper.m_stInfo.m_uZoomLevel = 1;
-			}
+			void SetTileMap(const TileMap *map);
 
 			inline LitePanel::TileCoord_t WorldToTileFloor(const FloatPoint_t &worldPoint) const noexcept
 			{

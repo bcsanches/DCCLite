@@ -423,5 +423,15 @@ namespace LitePanel::Render
 			}
 		}
 	}
+
+	void TileMapRenderer::SetTileMap(const TileMap *map)
+	{
+		m_pclTileMap = map;
+
+		m_ptOrigin = {};
+		m_tViewHelper.m_stInfo.m_uZoomLevel = DEFAULT_ZOOM_LEVEL;
+
+		this->UpdateViewInfo();
+	}
 }
 
