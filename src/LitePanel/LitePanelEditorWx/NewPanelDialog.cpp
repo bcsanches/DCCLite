@@ -9,3 +9,97 @@
 // defined by the Mozilla Public License, v. 2.0.
 
 #include "NewPanelDialog.h"
+
+
+#include "NewPanelDialog.h"
+
+#include <wx/sizer.h>
+#include <wx/stattext.h>
+#include <wx/spinctrl.h>
+
+namespace LitePanel::Gui
+{
+	NewPanelDialog::NewPanelDialog(wxWindow *parent) :
+		wxDialog(
+			parent,
+			wxID_ANY,
+			"New Panel",
+			wxDefaultPosition,
+			wxDefaultSize,
+			wxDEFAULT_DIALOG_STYLE
+		)
+	{
+		auto mainSizer = new wxBoxSizer(wxVERTICAL);
+
+		auto dimensionsSizer = new wxFlexGridSizer(2, 2, 8, 12);
+		dimensionsSizer->AddGrowableCol(1, 1);
+
+		dimensionsSizer->Add(
+			new wxStaticText(this, wxID_ANY, "Width:"),
+			0,
+			wxALIGN_CENTER_VERTICAL
+		);
+
+		m_pclWidth = new wxSpinCtrl(
+			this,
+			wxID_ANY,
+			wxEmptyString,
+			wxDefaultPosition,
+			wxDefaultSize,
+			wxSP_ARROW_KEYS,
+			16,					//min size
+			4096,				//max size
+			32					//initial value
+		);
+
+		dimensionsSizer->Add(m_pclWidth, 1, wxEXPAND);
+
+		dimensionsSizer->Add(
+			new wxStaticText(this, wxID_ANY, "Height:"),
+			0,
+			wxALIGN_CENTER_VERTICAL
+		);
+
+		m_pclHeight = new wxSpinCtrl(
+			this,
+			wxID_ANY,
+			wxEmptyString,
+			wxDefaultPosition,
+			wxDefaultSize,
+			wxSP_ARROW_KEYS,
+			16,					//min size
+			4096,				//max size
+			32					//initial value
+		);
+
+		dimensionsSizer->Add(m_pclHeight, 1, wxEXPAND);
+
+		mainSizer->Add(
+			dimensionsSizer,
+			1,
+			wxALL | wxEXPAND,
+			12					//border
+		);
+
+		mainSizer->Add(
+			CreateStdDialogButtonSizer(wxOK | wxCANCEL),
+			0,
+			wxALL | wxALIGN_RIGHT,
+			8					//border
+		);
+
+		SetSizerAndFit(mainSizer);
+		SetMinSize(GetSize());
+		CentreOnParent();
+	}
+
+	int NewPanelDialog::GetWidth() const
+	{
+		return m_pclWidth->GetValue();
+	}
+
+	int NewPanelDialog::GetHeight() const
+	{
+		return m_pclHeight->GetValue();
+	}
+}

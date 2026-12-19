@@ -9,3 +9,23 @@
 // defined by the Mozilla Public License, v. 2.0.
 
 #pragma once
+
+#include <wx/dialog.h>
+
+class wxSpinCtrl;
+
+namespace LitePanel::Gui
+{
+	class NewPanelDialog : public wxDialog
+	{
+		public:
+			explicit NewPanelDialog(wxWindow *parent);
+
+			int GetWidth() const;
+			int GetHeight() const;
+
+		private:
+			wxSpinCtrl *m_pclWidth = nullptr;
+			wxSpinCtrl *m_pclHeight = nullptr;
+	};
+}
