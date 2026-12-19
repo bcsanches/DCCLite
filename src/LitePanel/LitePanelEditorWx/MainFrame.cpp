@@ -6,6 +6,8 @@
 
 #include <LitePanelLib/Render/ColorStyle.h>
 
+#include "LitePanelApp.h"
+#include "NewPanelDialog.h"
 #include "PanelDocument.h"
 #include "PanelDocumentView.h"
 #include "TempObjects.h"
@@ -150,6 +152,8 @@ namespace LitePanel::Gui
 
 		contentPanel->Layout();
 		Layout();
+
+		Bind(wxEVT_MENU, &MainFrame::OnFileNew, this, wxID_NEW);
 
 		Bind(wxEVT_MENU, &MainFrame::OnViewTileNumbers, this, ID_VIEW_TILE_NUMBERS);
 		Bind(wxEVT_MENU, &MainFrame::OnViewBlockNumbers, this, ID_VIEW_BLOCK_NUMBERS);
@@ -539,6 +543,16 @@ namespace LitePanel::Gui
 	void MainFrame::OnViewBlockNumbers(wxCommandEvent &event)
 	{
 		m_pclMapCanvas->SetRenderFlag(LitePanel::Render::TileMapRendererFlags_ShowBlockNumbers, event.IsChecked());
+	}
+
+	void MainFrame::OnFileNew(wxCommandEvent &)
+	{
+		NewPanelDialog dlg(this);
+		if (dlg.ShowModal() != wxID_OK)
+			return;   // old document stays open
+
+		wxGetApp().SetPendingNewPanelSize(dlg.GetPanelSize());
+		m_pclDocManager->CreateNewDocument();
 	}
 
 	void MainFrame::OnExit(wxCommandEvent &event)

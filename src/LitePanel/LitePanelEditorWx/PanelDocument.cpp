@@ -28,7 +28,6 @@
 #include <LitePanelLib/MapObject.h>
 
 #include "LitePanelApp.h"
-#include "NewPanelDialog.h"
 
 wxIMPLEMENT_DYNAMIC_CLASS(LitePanel::Gui::PanelDocument, wxDocument);
 
@@ -100,16 +99,14 @@ namespace LitePanel::Gui
 	}
 
 	bool PanelDocument::OnCreate(const wxString &path, long flags)
-	{
-		NewPanelDialog dlg(wxGetApp().GetTopWindow());
+	{		
+		LitePanel::TileMapSize_t size{ 32, 32 };
 
-		if (dlg.ShowModal() != wxID_OK)
-			return false;   // user cancelled → abort document creation
+		auto &app = wxGetApp();
+		if (app.HasPendingNewMapSize())
+			size = app.ConsumePendingNewPanelSize();		
 
-		const auto panelSize = dlg.GetPanelSize();
-
-		m_upPanel = std::make_unique<LitePanel::Panel>(panelSize, "Untitled");
-
+		m_upPanel = std::make_unique<LitePanel::Panel>(size, "Untitled");
 		return wxDocument::OnCreate(path, flags);
 	}
 

@@ -13,6 +13,8 @@
 #include <wx/wx.h>
 #include <wx/docview.h>
 
+#include <LitePanelLib/LitePanelLibDefs.h>
+
 namespace LitePanel::Gui
 {
 	class MainFrame;
@@ -28,12 +30,33 @@ namespace LitePanel::Gui
 
 			void CreateChildFrame(PanelDocumentView &view);
 
+			void SetPendingNewPanelSize(const LitePanel::TileMapSize_t &size)
+			{
+				m_optPendingNewMapSize = size;
+			}
+
+			inline bool HasPendingNewMapSize() const noexcept 
+			{ 
+				return m_optPendingNewMapSize.has_value(); 
+			}
+
+			TileMapSize_t ConsumePendingNewPanelSize()
+			{
+				auto mapSize = m_optPendingNewMapSize.value();
+
+				m_optPendingNewMapSize.reset();
+
+				return mapSize;
+			}
+
 		protected:
 			int OnExit() override;
 
 		private:
 			MainFrame						*m_pclMainFrame = nullptr;
 			std::unique_ptr<wxDocManager>	m_upDocManager;
+
+			std::optional<TileMapSize_t>	m_optPendingNewMapSize;
 	};
 }
 
