@@ -103,8 +103,7 @@ namespace LitePanel::Gui
 
 		SetSizer(frameSizer);
 
-		this->InitMenuBar();
-		Bind(wxEVT_MENU, &MainFrame::OnFileNew, this, wxID_NEW);
+		this->InitMenuBar();		
 
 		CreateStatusBar(3);
 
@@ -199,6 +198,136 @@ namespace LitePanel::Gui
 		menuBar->Append(menuHelp, "&Help");
 
 		SetMenuBar(menuBar);
+	}	
+
+	bool MainFrame::TryBefore(wxEvent &event)
+	{
+		//Intercept the File->New event to allow for a dialog to be displayed before the document manager intercepts its...
+		if (event.GetEventType() == wxEVT_MENU && event.GetId() == wxID_NEW)
+		{
+			OnFileNew(static_cast<wxCommandEvent &>(event));
+			return true;   // handled — document manager never sees it
+		}
+
+		return wxDocParentFrame::TryBefore(event);
+	}
+
+	void MainFrame::SetStatusMessage(const wxString &message, StatusBarRegion region)
+	{
+		SetStatusText(message, static_cast<int>(region));
+	}
+
+	void MainFrame::OnViewTileNumbers(wxCommandEvent &event)
+	{
+		m_pclMapCanvas->SetRenderFlag(LitePanel::Render::TileMapRendererFlags_ShowTileNumbers, event.IsChecked());
+	}
+
+	void MainFrame::OnViewBlockNumbers(wxCommandEvent &event)
+	{
+		m_pclMapCanvas->SetRenderFlag(LitePanel::Render::TileMapRendererFlags_ShowBlockNumbers, event.IsChecked());
+	}
+
+	void MainFrame::OnFileNew(wxCommandEvent &)
+	{
+		NewPanelDialog dlg(this);
+		if (dlg.ShowModal() != wxID_OK)
+			return;   // old document stays open
+
+		auto &app = wxGetApp();
+		app.SetPendingNewPanelSize(dlg.GetPanelSize());
+
+		//clear it if the doc it not created
+		if (!m_pclDocManager->CreateNewDocument() && app.HasPendingNewMapSize())
+			app.ConsumePendingNewPanelSize();
+	}
+
+	void MainFrame::OnExit(wxCommandEvent &event)
+	{
+		Close(true);
+	}
+
+	void MainFrame::OnAbout(wxCommandEvent &event)
+	{
+		wxMessageBox(
+			"This LitePanel editor\n"
+			"\n"
+			"Author: Bruno C. Sanches - 2020",
+			"About LitePanel", wxOK | wxICON_INFORMATION);
+	}
+
+	void MainFrame::OnTileLeftClick(LitePanel::Gui::TileEvent &event)
+	{
+		auto tilePos = event.GetTilePosition();
+
+		if (!tilePos)
+		{
+			//should never happen
+			this->SetStatusText("No tile");
+
+			return;
+		}
+
+		auto proc = m_clToolManager.TryGetSelectedToolProc();
+		if (!proc)
+			return;
+
+		proc(tilePos.value());
+	}
+
+	void MainFrame::UpdateTileStatus(const LitePanel::TileCoord_t &position)
+	{
+		SetStatusMessage(wxString::Format("Tile: %d, %d", position.m_tX, position.m_tY), StatusBarRegion::TILE_COORDINATES);
+
+		auto panel = m_pclDocument->GetPanel();
+
+		if (auto blockIndex = panel->TryGetBlockAt(position))
+		{
+			SetStatusMessage(wxString::Format("Block: %d", blockIndex.GetValue()), StatusBarRegion::BLOCK_INFORMATION);
+		}
+		else
+		{
+			SetStatusMessage("Block: None", StatusBarRegion::BLOCK_INFORMATION);
+		}
+	}
+
+	void MainFrame::OnTileUnderMouseChanged(LitePanel::Gui::TileEvent &event)
+	{
+		event.Skip();
+
+		const auto &position = event.GetTilePosition();
+
+		auto panel = m_pclDocument->GetPanel();
+
+		if (!position)
+		{
+			this->SetStatusMessage("", StatusBarRegion::TILE_COORDINATES);
+			this->SetStatusMessage("", StatusBarRegion::BLOCK_INFORMATION);			
+
+			if (m_pclMouseShadow)
+			{
+				panel->UnregisterTempObject(*m_pclMouseShadow);
+				m_pclMouseShadow = nullptr;
+			}
+		}
+		else
+		{
+			const auto &tile = position.value();
+
+			this->UpdateTileStatus(tile);			
+
+			if (!m_pclMouseShadow)
+			{
+				auto obj = std::make_unique<LitePanel::QuadObject>(position.value(), LitePanel::Render::GetCurrentColorStyle().m_tTileHighLight);
+
+				m_pclMouseShadow = obj.get();
+
+				panel->RegisterTempObject(std::move(obj));
+			}
+			else
+			{
+				panel->SetTempObjectPosition(*m_pclMouseShadow, position.value());
+			}
+		}
 	}
 
 	void MainFrame::InitTools(wxWindow *toolPalette, wxSizer *toolGrid)
@@ -530,131 +659,5 @@ namespace LitePanel::Gui
 						"Right turnout W -> E",
 						"Creates a right turnout"
 					);
-	}
-
-	bool MainFrame::TryBefore(wxEvent &event)
-	{
-		//Intercept the File->New event to allow for a dialog to be displayed before the document manager intercepts its...
-		if (event.GetEventType() == wxEVT_MENU && event.GetId() == wxID_NEW)
-		{
-			OnFileNew(static_cast<wxCommandEvent &>(event));
-			return true;   // handled — document manager never sees it
-		}
-
-		return wxDocParentFrame::TryBefore(event);
-	}
-
-	void MainFrame::SetStatusMessage(const wxString &message, StatusBarRegion region)
-	{
-		SetStatusText(message, static_cast<int>(region));
-	}
-
-	void MainFrame::OnViewTileNumbers(wxCommandEvent &event)
-	{
-		m_pclMapCanvas->SetRenderFlag(LitePanel::Render::TileMapRendererFlags_ShowTileNumbers, event.IsChecked());
-	}
-
-	void MainFrame::OnViewBlockNumbers(wxCommandEvent &event)
-	{
-		m_pclMapCanvas->SetRenderFlag(LitePanel::Render::TileMapRendererFlags_ShowBlockNumbers, event.IsChecked());
-	}
-
-	void MainFrame::OnFileNew(wxCommandEvent &)
-	{
-		NewPanelDialog dlg(this);
-		if (dlg.ShowModal() != wxID_OK)
-			return;   // old document stays open
-
-		wxGetApp().SetPendingNewPanelSize(dlg.GetPanelSize());
-		m_pclDocManager->CreateNewDocument();
-	}
-
-	void MainFrame::OnExit(wxCommandEvent &event)
-	{
-		Close(true);
-	}
-
-	void MainFrame::OnAbout(wxCommandEvent &event)
-	{
-		wxMessageBox(
-			"This LitePanel editor\n"
-			"\n"
-			"Author: Bruno C. Sanches - 2020",
-			"About LitePanel", wxOK | wxICON_INFORMATION);
-	}
-
-	void MainFrame::OnTileLeftClick(LitePanel::Gui::TileEvent &event)
-	{
-		auto tilePos = event.GetTilePosition();
-
-		if (!tilePos)
-		{
-			//should never happen
-			this->SetStatusText("No tile");
-
-			return;
-		}
-
-		auto proc = m_clToolManager.TryGetSelectedToolProc();
-		if (!proc)
-			return;
-
-		proc(tilePos.value());
-	}
-
-	void MainFrame::UpdateTileStatus(const LitePanel::TileCoord_t &position)
-	{
-		SetStatusMessage(wxString::Format("Tile: %d, %d", position.m_tX, position.m_tY), StatusBarRegion::TILE_COORDINATES);
-
-		auto panel = m_pclDocument->GetPanel();
-
-		if (auto blockIndex = panel->TryGetBlockAt(position))
-		{
-			SetStatusMessage(wxString::Format("Block: %d", blockIndex.GetValue()), StatusBarRegion::BLOCK_INFORMATION);
-		}
-		else
-		{
-			SetStatusMessage("Block: None", StatusBarRegion::BLOCK_INFORMATION);
-		}
-	}
-
-	void MainFrame::OnTileUnderMouseChanged(LitePanel::Gui::TileEvent &event)
-	{
-		event.Skip();
-
-		const auto &position = event.GetTilePosition();
-
-		auto panel = m_pclDocument->GetPanel();
-
-		if (!position)
-		{
-			this->SetStatusMessage("", StatusBarRegion::TILE_COORDINATES);
-			this->SetStatusMessage("", StatusBarRegion::BLOCK_INFORMATION);			
-
-			if (m_pclMouseShadow)
-			{
-				panel->UnregisterTempObject(*m_pclMouseShadow);
-				m_pclMouseShadow = nullptr;
-			}
-		}
-		else
-		{
-			const auto &tile = position.value();
-
-			this->UpdateTileStatus(tile);			
-
-			if (!m_pclMouseShadow)
-			{
-				auto obj = std::make_unique<LitePanel::QuadObject>(position.value(), LitePanel::Render::GetCurrentColorStyle().m_tTileHighLight);
-
-				m_pclMouseShadow = obj.get();
-
-				panel->RegisterTempObject(std::move(obj));
-			}
-			else
-			{
-				panel->SetTempObjectPosition(*m_pclMouseShadow, position.value());
-			}
-		}
 	}
 }
