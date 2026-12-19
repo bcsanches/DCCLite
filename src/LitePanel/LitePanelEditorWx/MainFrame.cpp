@@ -16,7 +16,8 @@ namespace LitePanel::Gui
 {
 	enum ViewMenuIds
 	{
-		ID_VIEW_TILE_NUMBERS = wxID_HIGHEST + 1,
+		ID_FILE_NEW = wxID_HIGHEST + 1,
+		ID_VIEW_TILE_NUMBERS,
 		ID_VIEW_BLOCK_NUMBERS
 	};
 
@@ -103,6 +104,7 @@ namespace LitePanel::Gui
 		SetSizer(frameSizer);
 
 		this->InitMenuBar();
+		Bind(wxEVT_MENU, &MainFrame::OnFileNew, this, wxID_NEW);
 
 		CreateStatusBar(3);
 
@@ -151,10 +153,10 @@ namespace LitePanel::Gui
 		);
 
 		contentPanel->Layout();
-		Layout();
+		Layout();			
 
-		Bind(wxEVT_MENU, &MainFrame::OnFileNew, this, wxID_NEW);
-
+		//WE handle the event manually to allow for a dialog to be displayed before the document is created
+		//Bind(wxEVT_MENU, &MainFrame::OnFileNew, this, wxID_NEW);
 		Bind(wxEVT_MENU, &MainFrame::OnViewTileNumbers, this, ID_VIEW_TILE_NUMBERS);
 		Bind(wxEVT_MENU, &MainFrame::OnViewBlockNumbers, this, ID_VIEW_BLOCK_NUMBERS);
 
@@ -528,6 +530,18 @@ namespace LitePanel::Gui
 						"Right turnout W -> E",
 						"Creates a right turnout"
 					);
+	}
+
+	bool MainFrame::TryBefore(wxEvent &event)
+	{
+		//Intercept the File->New event to allow for a dialog to be displayed before the document manager intercepts its...
+		if (event.GetEventType() == wxEVT_MENU && event.GetId() == wxID_NEW)
+		{
+			OnFileNew(static_cast<wxCommandEvent &>(event));
+			return true;   // handled — document manager never sees it
+		}
+
+		return wxDocParentFrame::TryBefore(event);
 	}
 
 	void MainFrame::SetStatusMessage(const wxString &message, StatusBarRegion region)

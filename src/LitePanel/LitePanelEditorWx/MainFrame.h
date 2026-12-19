@@ -57,6 +57,8 @@ namespace LitePanel::Gui
 			void RemoveCurrentView();
 
 		private:
+			bool TryBefore(wxEvent &event) override;
+
 			void OnFileNew(wxCommandEvent &event);
 
 			void OnExit(wxCommandEvent &event);
