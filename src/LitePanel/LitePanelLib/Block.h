@@ -51,6 +51,8 @@ namespace LitePanel
 				return m_clRightTile;
 			}
 
+			void Save(JsonOutputStream_t &stream) const;
+
 		private:
 			std::string m_strUserName;
 
@@ -75,6 +77,8 @@ namespace LitePanel
 
 			const Block &GetBlock(BlockIndex index) const;
 			Block &GetBlock(BlockIndex index);
+
+			void Save(JsonOutputStream_t &stream) const;
 
 		private:
 			std::array<std::optional<Block>, MAX_BLOCKS> m_arBlocks;

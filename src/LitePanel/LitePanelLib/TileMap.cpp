@@ -250,7 +250,7 @@ namespace LitePanel
 		stream.AddIntValue("height", size.m_tHeight);
 
 		auto layersArray = stream.AddArray("layers");
-		for (auto& layer : m_vecLayers)
+		for (auto &layer : m_vecLayers)
 		{
 			auto layerObj = layersArray.AddObject();
 			layer.Save(layerObj);

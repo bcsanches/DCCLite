@@ -28,6 +28,15 @@ namespace LitePanel
 			throw std::invalid_argument("[Block::Block] left tile must be at left of right tile");
 	}
 
+	void Block::Save(JsonOutputStream_t &stream) const
+	{
+		stream.AddStringValue("userName", m_strUserName);
+		stream.AddIntValue("leftTileX", m_clLeftTile.m_tX);
+		stream.AddIntValue("leftTileY", m_clLeftTile.m_tY);
+		stream.AddIntValue("rightTileX", m_clRightTile.m_tX);
+		stream.AddIntValue("rightTileY", m_clRightTile.m_tY);
+	}
+
 	BlockIndex BlockManager::TryAllocBlock(TileCoord_t leftTile, TileCoord_t rightTile, std::string userName)
 	{
 		auto it = std::ranges::find_if(m_arBlocks, [](const auto &block)
@@ -94,4 +103,20 @@ namespace LitePanel
 		return m_arBlocks[pos].value();
 	}
 
+	void BlockManager::Save(JsonOutputStream_t &stream) const
+	{
+		auto blocksArray = stream.AddArray("blocks");
+
+		for (auto i = 0; i < m_arBlocks.size(); ++i)
+		{
+			auto &b = m_arBlocks[i];
+			if(!b.has_value())
+				continue;
+
+			auto blockObj = blocksArray.AddObject();
+
+			b->Save(blockObj);
+			blockObj.AddIntValue("index", i);
+		}		
+	}
 }

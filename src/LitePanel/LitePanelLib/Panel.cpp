@@ -349,9 +349,17 @@ namespace LitePanel
 
 	void Panel::Save(JsonOutputStream_t &stream) const
 	{
-		auto tileMapObj = stream.AddObject("tileMap");
+		{
+			auto tileMapObj = stream.AddObject("tileMap");
 
-		m_mapTileMap.Save(tileMapObj);
+			m_mapTileMap.Save(tileMapObj);
+		}
+
+		{
+			auto blocksObj = stream.AddObject("blocks");
+
+			m_clBlockManager.Save(blocksObj);
+		}
 
 		stream.AddStringValue("name", m_strName);
 	}
