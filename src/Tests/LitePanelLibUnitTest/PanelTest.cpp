@@ -1460,3 +1460,28 @@ TEST(PanelUnitTest, RegisterDiagonalAndNorthEastCurveBlockError)
 	
 	ASSERT_EQ(rail_0.GetBlockIndex(), rail_1.GetBlockIndex());
 }
+
+TEST(PanelUnitTest, LoadPreservesLargePanelSizeAndRailPosition)
+{
+	const TileMapSize_t size{ 300, 270 };
+	const TileCoord_t position{ 280, 260 };
+	Panel panel(size, "Test");
+
+	panel.RegisterRail(std::make_unique<SimpleRailObject>(position, g_lnkWestBound));
+
+	JsonCreator::StringWriter writer;
+	{
+		auto root = JsonCreator::MakeObject(writer);
+		panel.Save(root);
+	}
+
+	rapidjson::Document data;
+	data.Parse(writer.GetString());
+	ASSERT_FALSE(data.HasParseError());
+
+	Panel loaded({ 32, 32 }, "Empty");
+	loaded.Load(data);
+
+	ASSERT_EQ(loaded.GetTileMap().GetSize(), size);
+	ASSERT_TRUE(loaded.IsRailTileOccupied(position));
+}
