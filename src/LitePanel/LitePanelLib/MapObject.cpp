@@ -23,7 +23,7 @@ namespace LitePanel
 	}	
 
 	MapObject::MapObject(const rapidjson::Value &params):
-		m_tPosition{static_cast<uint8_t>(params["x"].GetInt()), static_cast<uint8_t>(params["y"].GetInt())}
+		m_tPosition{static_cast<uint16_t>(params["x"].GetInt()), static_cast<uint16_t>(params["y"].GetInt())}
 	{
 		//empty
 	}

@@ -262,8 +262,8 @@ namespace LitePanel
 		std::vector<TileLayer> newLayers;		
 
 		auto size = TileMapSize_t{ 
-			static_cast<uint8_t>(data["width"].GetInt()), 
-			static_cast<uint8_t>(data["height"].GetInt()) 
+			static_cast<uint16_t>(data["width"].GetInt()),
+			static_cast<uint16_t>(data["height"].GetInt())
 		};
 
 		CheckSize(size);
